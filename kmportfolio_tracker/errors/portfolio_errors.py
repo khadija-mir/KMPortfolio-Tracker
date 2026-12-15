@@ -1,10 +1,14 @@
-from kmportfolio_tracker.errors.base_error import PortfolioTrackerError
+from kmportfolio_tracker.errors.base_error import (
+    DuplicateError, 
+    NotFoundError, 
+    PortfolioTrackerError,
+)
 
 
-class DuplicatePortfolioError(PortfolioTrackerError):
+class DuplicatePortfolioError(DuplicateError):
     """Raised when creating a portfolio whose name already exists."""
 
-class PortfolioNotFoundError(PortfolioTrackerError):
+class PortfolioNotFoundError(NotFoundError):
     """Raised when no portfolio matches the given name."""
 
 class NoPortfolioSelectedError(PortfolioTrackerError):
