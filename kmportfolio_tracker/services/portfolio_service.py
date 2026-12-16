@@ -8,6 +8,7 @@ from kmportfolio_tracker.errors import (
     NoPortfolioSelectedError,
     PortfolioNotEmptyError,
     PortfolioNotFoundError,
+    PriceUnavailableError,
 )
 from kmportfolio_tracker.models.portfolio import Portfolio
 from kmportfolio_tracker.models.position import Position
@@ -124,7 +125,10 @@ def get_selected_portfolio_report():
             if position.quantity <= 0:
                 continue
             ticker = position.asset.ticker
-            current_price = pricing_service.get_price(session, ticker)
+            try:
+                current_price = pricing_service.get_price(ticker)
+            except PriceUnavailableError:
+                current_price = None
             if current_price is None:
                 missing_prices.append(ticker)
             else:

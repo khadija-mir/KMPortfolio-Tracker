@@ -5,12 +5,23 @@ from sqlalchemy import create_engine, event
 from sqlalchemy.pool import StaticPool
 
 from kmportfolio_tracker import database
-from kmportfolio_tracker.models import account, asset, portfolio, price, transaction  # noqa: F401
+from kmportfolio_tracker.errors import PriceUnavailableError
+from kmportfolio_tracker.models import account, asset, portfolio, transaction  # noqa: F401
 from kmportfolio_tracker.services import (
     asset_service,
     cash_service,
     portfolio_service,
+    pricing_service,
 )
+
+
+# every test starts @ ground 0 - price unavailable unless it sets own price
+@pytest.fixture(autouse=True)
+def unavailable_price(monkeypatch):
+    def no_price(ticker):
+        raise PriceUnavailableError(f"No price available for {ticker}")
+
+    monkeypatch.setattr(pricing_service, "get_price", no_price)
 
 
 #class inspo
@@ -30,6 +41,7 @@ def empty_db(monkeypatch):
     monkeypatch.setattr(database, "get_engine", lambda: engine)
     yield engine
     engine.dispose()
+
 
 #Create a portfolio w/ cash and asset for tests
 @pytest.fixture

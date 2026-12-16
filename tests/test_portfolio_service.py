@@ -30,7 +30,7 @@ def test_report_values_holdings_at_the_current_price(funded_portfolio, monkeypat
     monkeypatch.setattr(
         pricing_service,
         "get_price",
-        lambda session, ticker: Decimal(150),
+        lambda ticker: Decimal(150),
     )
     trading_service.buy_asset("AAPL", Decimal(10), Decimal(100))
     report = portfolio_service.get_selected_portfolio_report()

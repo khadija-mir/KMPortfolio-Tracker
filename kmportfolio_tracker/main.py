@@ -4,7 +4,7 @@ from sqlalchemy.exc import OperationalError
 
 from kmportfolio_tracker import database
 from kmportfolio_tracker.cli import run
-from kmportfolio_tracker.models import account, asset, portfolio, price, transaction  # noqa: F401
+from kmportfolio_tracker.models import account, asset, portfolio, transaction  # noqa: F401
 
 logger = logging.getLogger(__name__)
 
