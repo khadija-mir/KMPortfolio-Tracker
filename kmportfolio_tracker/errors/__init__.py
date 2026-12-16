@@ -6,7 +6,7 @@ from kmportfolio_tracker.errors.asset_errors import (
 from kmportfolio_tracker.errors.base_error import (
     PortfolioTrackerError,
     NotFoundError,
-    DuplicateError
+    DuplicateError,
 )
 
 from kmportfolio_tracker.errors.cash_errors import InsufficientFundsError
@@ -16,6 +16,7 @@ from kmportfolio_tracker.errors.portfolio_errors import (
     PortfolioNotEmptyError,
     PortfolioNotFoundError,
 )
+from kmportfolio_tracker.errors.pricing_errors import PriceUnavailableError
 from kmportfolio_tracker.errors.trading_errors import (
     InsufficientSharesError,
     InvalidQuantityError,
@@ -30,8 +31,6 @@ __all__ = [
     "AssetNotFoundError",
     "DuplicateAssetError",
     "DuplicateError",
-    "NotFoundError",
-    "duplicatePortfolioError",
     "DuplicatePortfolioError",
     "InsufficientFundsError",
     "InsufficientSharesError",
@@ -39,8 +38,10 @@ __all__ = [
     "InvalidQuantityError",
     "MissingReqInputError",
     "NoPortfolioSelectedError",
+    "NotFoundError",
     "PortfolioNotEmptyError",
     "PortfolioNotFoundError",
     "PortfolioTrackerError",
     "PositionNotFoundError",
+    "PriceUnavailableError",
 ]
