@@ -3,10 +3,13 @@ import logging
 from sqlalchemy.exc import OperationalError
 
 from kmportfolio_tracker import database
-from kmportfolio_tracker.cli import run
+from kmportfolio_tracker.api import create_app
 from kmportfolio_tracker.models import account, asset, portfolio, transaction  # noqa: F401
 
+PORT = 8000
+
 logger = logging.getLogger(__name__)
+
 
 def configure_logging():
     logging.basicConfig(
@@ -16,6 +19,7 @@ def configure_logging():
         format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
         encoding="utf-8",
     )
+    logging.getLogger("werkzeug").addHandler(logging.StreamHandler())
 
 def main():
     configure_logging()
@@ -36,20 +40,8 @@ def main():
             "Check your .env file."
         )
         return
-    try:
-        run()    
-    # Ctrl+C + Ctrl+Z needs own catch to exit cleanly.
-    except (KeyboardInterrupt, EOFError):
-        logger.info("Application closed with Ctrl+C or Ctrl+Z (EOF)")
-        print("\nGoodbye!")
-    except Exception:
-        logger.exception("An unexpected error occurred")
-        print(
-            "\nAn unexpected error occurred. "
-            "Please check app.log for details."
-        )
-    finally:
-        logger.info("Portfolio Tracker application stopped")
+    # Keep debug off so the development debugger is not exposed.
+    create_app().run(port=PORT, debug=False)
 
 if __name__ == "__main__":
     main()
