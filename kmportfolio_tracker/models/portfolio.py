@@ -14,8 +14,15 @@ class Portfolio(Base):
     name: Mapped[str] = mapped_column(String(100), unique=True)
     # Store the portfolio's investment strategy.
     strategy: Mapped[str] = mapped_column(String(255))
+
     def __str__(self):
         return (
             f"[Portfolio: {self.name} | "
             f"Strategy: {self.strategy}]"
         )
+
+    def to_dict(self):
+        return {
+            "name": self.name,
+            "strategy": self.strategy,
+        }

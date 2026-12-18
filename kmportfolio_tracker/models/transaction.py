@@ -30,3 +30,13 @@ class Transaction(Base):
     # This way, we can still access the asset after the database session closes
     # It also avoids sending a separate query for every asset when processing trades
     asset: Mapped[Asset] = relationship(lazy="selectin")
+    
+    def to_dict(self):
+        return {
+            "portfolio": self.portfolio.name,
+            "ticker": self.asset.ticker,
+            "side": self.side,
+            "quantity": f"{self.quantity:.4f}",
+            "price_per_share": f"{self.price_per_share:.4f}",
+            "trade_date": self.trade_date.isoformat(),
+        }

@@ -16,3 +16,9 @@ class Asset(Base):
 
     def __str__(self):
         return f"[Ticker: {self.ticker} | Name: {self.name}]"
+
+    def to_dict(self):
+        return {
+            "ticker": self.ticker,
+            "name": self.name,
+        }
