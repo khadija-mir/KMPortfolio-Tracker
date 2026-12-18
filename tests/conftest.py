@@ -5,6 +5,7 @@ from sqlalchemy import create_engine, event
 from sqlalchemy.pool import StaticPool
 
 from kmportfolio_tracker import database
+from kmportfolio_tracker.api import create_app
 from kmportfolio_tracker.errors import PriceUnavailableError
 from kmportfolio_tracker.models import account, asset, portfolio, transaction  # noqa: F401
 from kmportfolio_tracker.services import (
@@ -65,3 +66,24 @@ def funded_portfolio(empty_db):
         "Growth",
         "Long-term growth",
     )
+
+
+#let tests send requests without starting a server
+@pytest.fixture
+def client(empty_db):
+    return create_app().test_client()
+
+
+#fund account and create starting asset and portfolio through the API
+@pytest.fixture
+def funded_client(client):
+    response = client.post("/account/deposits", json={"amount": "1000.00"})
+    assert response.status_code == 200
+    response = client.post("/assets", json={"ticker": "AAPL", "name": "Apple Inc."})
+    assert response.status_code == 201
+    response = client.post(
+        "/portfolios",
+        json={"name": "Growth", "strategy": "Long-term growth"},
+    )
+    assert response.status_code == 201
+    return client
