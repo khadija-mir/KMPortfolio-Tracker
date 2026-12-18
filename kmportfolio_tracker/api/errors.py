@@ -1,6 +1,7 @@
 import logging
 
 from flask import request
+from pydantic import ValidationError
 from werkzeug.exceptions import HTTPException
 
 from kmportfolio_tracker.errors import (
@@ -36,6 +37,26 @@ def rule_broken(error):
     )
     return {"error": str(error)}, status
 
+# Return every validation problem so the client can fix them together.
+def invalid_request(error):
+    problems = [
+        {
+            "field": ".".join(str(part) for part in problem["loc"]),
+            "problem": problem["msg"],
+        }
+        for problem in error.errors()
+    ]
+
+    logger.warning(
+        "Invalid request %s %s: %s",
+        request.method,
+        request.path,
+        problems,
+    )
+
+    return {"error": "Invalid request", "problems": problems}, 400
+
+
 
 #return flask errors as JSON
 def http_error(error):
@@ -58,5 +79,6 @@ def unexpected_error(error):
 # register on the app so every url is covered
 def register_error_handlers(app):
     app.register_error_handler(PortfolioTrackerError, rule_broken)
+    app.register_error_handler(ValidationError, invalid_request)
     app.register_error_handler(HTTPException, http_error)
     app.register_error_handler(Exception, unexpected_error)
