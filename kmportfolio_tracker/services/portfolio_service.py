@@ -5,7 +5,6 @@ from kmportfolio_tracker import database
 from kmportfolio_tracker.errors import (
     DuplicatePortfolioError,
     MissingReqInputError,
-    NoPortfolioSelectedError,
     PortfolioNotEmptyError,
     PortfolioNotFoundError,
     PriceUnavailableError,
@@ -15,7 +14,6 @@ from kmportfolio_tracker.models.position import Position
 from kmportfolio_tracker.models.report import HoldingRow, PortfolioReport
 from kmportfolio_tracker.services import pricing_service
 from kmportfolio_tracker.storage import (
-    account_store,
     portfolio_store,
     transaction_store,
 )
@@ -37,19 +35,16 @@ def create_portfolio(name, strategy):
             existing_name = existing_portfolio.name
             raise DuplicatePortfolioError(
                 f"A portfolio named '{existing_name}' already exists."
-                f" Select '{existing_name}' instead of creating a new one!"
             )
         portfolio = Portfolio(name=name, strategy=strategy)
         portfolio_store.add_portfolio(session, portfolio)
         logger.info("Created portfolio %s", name)
     return portfolio
 
-# Return all portfolios and whether each one is currently selected
+# Return all portfolios
 def list_portfolios():
     with database.transaction() as session:
-        portfolios = portfolio_store.list_portfolios(session)
-        selected_portfolio = account_store.get_selected_portfolio(session)
-        return [(portfolio, selected_portfolio is not None and portfolio.id == selected_portfolio.id) for portfolio in portfolios]
+        return portfolio_store.list_portfolios(session)
 
 # Find a portfolio by name
 def get_portfolio(session, name):
@@ -58,22 +53,6 @@ def get_portfolio(session, name):
     if portfolio is None:
         raise PortfolioNotFoundError(
             f"No portfolio named '{name}' exists."
-        )
-    return portfolio
-
-# Select a portfolio for the account
-def select_portfolio(name):
-    with database.transaction() as session:
-        portfolio = get_portfolio(session, name)
-        account_store.set_selected_portfolio(session, portfolio)
-        logger.info("Selected portfolio %s", portfolio.name)
-
-# Return the selected portfolio or raise an error if none is selected
-def get_selected_portfolio(session):
-    portfolio = account_store.get_selected_portfolio(session)
-    if portfolio is None:
-        raise NoPortfolioSelectedError(
-            "Select a portfolio first."
         )
     return portfolio
 
@@ -102,20 +81,19 @@ def delete_portfolio(name):
                 raise PortfolioNotEmptyError(
                     "You should sell all shares before deleting this portfolio."
                 )
-        selected_portfolio = account_store.get_selected_portfolio(session)
-        if (selected_portfolio is not None and selected_portfolio.id == portfolio.id):
-            account_store.set_selected_portfolio(session, None)
         # Delete the trades before deleting the portfolio they reference
         transaction_store.delete_transactions(session, portfolio)
         portfolio_store.delete_portfolio(session, portfolio)
         logger.info("Deleted portfolio %s", name)
 
-# Build a report for the currently selected portfolio.
-def get_selected_portfolio_report():
+# Build a report for a portfolio by name.
+def get_portfolio_report(portfolio_name):
     with database.transaction() as session:
-        portfolio = get_selected_portfolio(session)
+        portfolio = get_portfolio(session, portfolio_name)
         positions = get_positions(session, portfolio)
-        realized_gain_total = sum((position.realized_gain for position in positions.values()), Decimal(0))
+        realized_gain_total = sum(
+            (position.realized_gain for position in positions.values()), Decimal(0)
+        )
         market_value_total = Decimal(0)
         unrealized_gain_total = Decimal(0)
         missing_prices = []

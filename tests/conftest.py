@@ -24,6 +24,19 @@ def unavailable_price(monkeypatch):
     monkeypatch.setattr(pricing_service, "get_price", no_price)
 
 
+# lets a test pick the market price, e.g. set_market_price("100")
+@pytest.fixture
+def set_market_price(monkeypatch):
+    def set_price(value):
+        def price_for_ticker(ticker):
+            if value is None:
+                raise PriceUnavailableError(f"No price available for {ticker}")
+            return Decimal(value)
+        monkeypatch.setattr(pricing_service, "get_price", price_for_ticker)
+
+    return set_price
+
+
 #class inspo
 #staticpool = every session shared connection to same in-memory db
 @pytest.fixture
@@ -34,7 +47,7 @@ def empty_db(monkeypatch):
     )
     #SQLite supposedly ignores foreign key constraints by default, so we need to turn them on
     @event.listens_for(engine, "connect")
-    def enable_foreign_keys(connection,record):
+    def enable_foreign_keys(connection, record):
         connection.execute("PRAGMA foreign_keys=ON")
     database.Base.metadata.create_all(engine)
     # mock db
@@ -52,4 +65,3 @@ def funded_portfolio(empty_db):
         "Growth",
         "Long-term growth",
     )
-    portfolio_service.select_portfolio("Growth")

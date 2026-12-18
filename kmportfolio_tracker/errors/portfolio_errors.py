@@ -13,9 +13,5 @@ class PortfolioNotFoundError(NotFoundError):
     """Raised when no portfolio matches the given name."""
 
 
-class NoPortfolioSelectedError(PortfolioTrackerError):
-    """Raised when trading or viewing without selecting a portfolio."""
-
-
 class PortfolioNotEmptyError(PortfolioTrackerError):
     """Raised when deleting a portfolio that still holds shares."""

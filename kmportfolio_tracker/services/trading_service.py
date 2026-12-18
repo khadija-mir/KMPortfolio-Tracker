@@ -4,7 +4,6 @@ from datetime import date
 from kmportfolio_tracker import database
 from kmportfolio_tracker.errors import (
     InsufficientSharesError,
-    InvalidAmountError,
     InvalidQuantityError,
     PositionNotFoundError,
 )
@@ -13,6 +12,7 @@ from kmportfolio_tracker.services import (
     asset_service,
     cash_service,
     portfolio_service,
+    pricing_service,
 )
 from kmportfolio_tracker.services.validation import (
     round_to_cents,
@@ -24,26 +24,22 @@ from kmportfolio_tracker.storage import transaction_store
 logger = logging.getLogger(__name__)
 
 # Buy shares and record the transaction in the database
-def buy_asset(ticker, quantity, price):
+def buy_asset(portfolio_name, ticker, quantity):
     quantity = to_decimal(quantity, "Purchase quantity")
-    price = to_decimal(price, "Purchase price")
     quantity = round_to_four_places(quantity)
-    price = round_to_four_places(price)
     if quantity <= 0:
         raise InvalidQuantityError(
             "Purchase quantity must be greater than zero."
         )
-    if price <= 0:
-        raise InvalidAmountError(
-            "Purchase price must be greater than zero."
-        )
-    #round the total cost before checking available cash
-    #this is where I took out rounding function - deliberate bug. test failed and recorded in README.md
-    total_cost = round_to_cents(quantity * price)
     with database.transaction() as session:
         asset = asset_service.get_asset(session, ticker)
-        portfolio = portfolio_service.get_selected_portfolio(session)
-        # The cash service handles the insufficient-funds rule
+        portfolio = portfolio_service.get_portfolio(session, portfolio_name)
+        #get price
+        price = pricing_service.get_price(asset.ticker)
+        price = round_to_four_places(price)
+        #round total cost
+        total_cost = round_to_cents(quantity * price)
+        #cash service handles the insufficient-funds rule.
         cash_service.spend(session, total_cost)
         transaction = Transaction(
             portfolio=portfolio,
@@ -60,24 +56,20 @@ def buy_asset(ticker, quantity, price):
         quantity, asset.ticker, price, portfolio.name,
     )
 
-def sell_asset(ticker, quantity, price):
+    return transaction
+
+
+# Sell shares at the market price and record the transaction in the database
+def sell_asset(portfolio_name, ticker, quantity):
     quantity = to_decimal(quantity, "Sale quantity")
-    price = to_decimal(price, "Sale price")
     quantity = round_to_four_places(quantity)
-    price = round_to_four_places(price)
     if quantity <= 0:
         raise InvalidQuantityError(
             "Sale quantity must be greater than zero."
         )
-    if price < 0:
-        raise InvalidAmountError(
-            "Sale price cannot be negative."
-        )
-    # Round the proceeds to cents before adding them to the balance
-    proceeds = round_to_cents(quantity * price)
     with database.transaction() as session:
         asset = asset_service.get_asset(session, ticker)
-        portfolio = portfolio_service.get_selected_portfolio(session)
+        portfolio = portfolio_service.get_portfolio(session, portfolio_name)
         # Rebuild the current position from its saved transactions
         positions = portfolio_service.get_positions(session, portfolio)
         position = positions.get(asset.ticker)
@@ -91,6 +83,11 @@ def sell_asset(ticker, quantity, price):
                 f"You hold {position.quantity} shares, "
                 f"so you cannot sell {quantity}."
             )
+        #fetch prices after above checks pass.
+        price = pricing_service.get_price(asset.ticker)
+        price = round_to_four_places(price)
+        #round before adding to balance
+        proceeds = round_to_cents(quantity * price)
         # Calculate realized gain before recording the sale
         realized_gain = position.sell(quantity, price)
         cash_service.receive(session, proceeds)
@@ -111,3 +108,4 @@ def sell_asset(ticker, quantity, price):
             portfolio.name,
             realized_gain,
         )
+    return transaction

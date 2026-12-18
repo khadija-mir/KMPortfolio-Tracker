@@ -11,7 +11,6 @@ from kmportfolio_tracker.errors.base_error import (
 from kmportfolio_tracker.errors.cash_errors import InsufficientFundsError
 from kmportfolio_tracker.errors.portfolio_errors import (
     DuplicatePortfolioError,
-    NoPortfolioSelectedError,
     PortfolioNotEmptyError,
     PortfolioNotFoundError,
 )
@@ -36,7 +35,6 @@ __all__ = [
     "InvalidAmountError",
     "InvalidQuantityError",
     "MissingReqInputError",
-    "NoPortfolioSelectedError",
     "NotFoundError",
     "PortfolioNotEmptyError",
     "PortfolioNotFoundError",
