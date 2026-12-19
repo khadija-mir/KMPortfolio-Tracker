@@ -62,6 +62,22 @@ def test_realized_gain_counts_fully_sold_positions(funded_portfolio, set_market_
     assert report.holdings == []
 
 
+# Check that realized gains accumulate across multiple sales
+def test_realized_gain_adds_up_across_sales(funded_portfolio, set_market_price):
+    set_market_price("100")
+    trading_service.buy_asset("Growth", "AAPL", Decimal(10))
+
+    set_market_price("130")
+    trading_service.sell_asset("Growth", "AAPL", Decimal(4))
+
+    set_market_price("90")
+    trading_service.sell_asset("Growth", "AAPL", Decimal(6))
+
+    report = portfolio_service.get_portfolio_report("Growth")
+    # (130 - 100) x 4 + (90 - 100) x 6 = 120 - 60 = 60
+    assert report.realized_gain_total == Decimal(60)
+
+
 # Check that portfolios with shares held cannot be deleted
 def test_portfolio_holding_shares_cannot_be_deleted(funded_portfolio, set_market_price):
     set_market_price("100")
