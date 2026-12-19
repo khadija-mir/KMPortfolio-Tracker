@@ -12,7 +12,6 @@ from kmportfolio_tracker.errors import (
     PriceUnavailableError,
 )
 from kmportfolio_tracker.services import (
-    asset_service,
     cash_service,
     portfolio_service,
     trading_service,
@@ -28,10 +27,9 @@ def test_buying_reduces_cash_by_the_cost(funded_portfolio, set_market_price):
 
 
 # purchase cost rounding to nearest cent check
-def test_buy_cost_is_rounded_to_the_nearest_cent(empty_db, set_market_price):
-    cash_service.deposit("100")
-    asset_service.add_asset("AAPL", "Apple Inc.")
-    portfolio_service.create_portfolio("Growth", "Long-term growth")
+def test_buy_cost_is_rounded_to_the_nearest_cent(
+    portfolio_with_100_cash, set_market_price
+):
     set_market_price("33.3333")
     trading_service.buy_asset("Growth", "AAPL", Decimal(3))
     # 3 x $33.3333 = $99.9999, rounded to $100.00
@@ -84,10 +82,9 @@ def test_buying_an_unknown_asset_is_refused(funded_portfolio):
 
 
 # Check that buying is allowed when the rounded cost equals available cash
-def test_buy_is_allowed_when_rounded_cost_equals_cash(empty_db, set_market_price):
-    cash_service.deposit("100")
-    asset_service.add_asset("AAPL", "Apple Inc.")
-    portfolio_service.create_portfolio("Growth", "Long-term growth")
+def test_buy_is_allowed_when_rounded_cost_equals_cash(
+    portfolio_with_100_cash, set_market_price
+):
     set_market_price("33.3334")
     trading_service.buy_asset("Growth", "AAPL", Decimal(3))
     # 3 x $33.3334 = $100.0002, rounded to $100.00

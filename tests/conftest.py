@@ -71,6 +71,14 @@ def funded_portfolio(empty_db):
     )
 
 
+# these tests need exactly $100 to check the rounding
+@pytest.fixture
+def portfolio_with_100_cash(empty_db):
+    cash_service.deposit("100")
+    asset_service.add_asset("AAPL", "Apple Inc.")
+    portfolio_service.create_portfolio("Growth", "Long-term growth")
+
+
 # let tests send requests without starting a server
 @pytest.fixture
 def client(empty_db):
