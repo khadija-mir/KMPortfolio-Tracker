@@ -11,9 +11,7 @@ def add_transaction(session, transaction):
 # Return all transactions for a portfolio, in the order they happened
 def get_transactions(session, portfolio):
     return session.scalars(
-        select(Transaction)
-        .filter_by(portfolio_id=portfolio.id)
-        .order_by(Transaction.id)
+        select(Transaction).filter_by(portfolio=portfolio).order_by(Transaction.id)
     ).all()
 
 
