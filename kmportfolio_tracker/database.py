@@ -24,11 +24,14 @@ def get_engine():
     # Create the engine
     return create_engine(url)
 
+
 class Base(DeclarativeBase):
     """Base class for all database models."""
 
+
 def create_tables():
     Base.metadata.create_all(get_engine())
+
 
 def transaction():
     # Create a session factory using the engine returned by get_engine().

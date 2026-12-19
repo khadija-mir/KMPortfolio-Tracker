@@ -4,7 +4,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from kmportfolio_tracker.database import Base
 
 
-#Asset table
+# Asset table
 class Asset(Base):
     __tablename__ = "assets"
     # DB ID for others to reference

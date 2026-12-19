@@ -8,7 +8,7 @@ from kmportfolio_tracker.database import Base
 class Portfolio(Base):
     __tablename__ = "portfolios"
     # Each portfolio gets its own database ID.
-    #stable reference for tables
+    # stable reference for tables
     id: Mapped[int] = mapped_column(primary_key=True)
     # Portfolio names must be unique.
     name: Mapped[str] = mapped_column(String(100), unique=True)
@@ -16,10 +16,7 @@ class Portfolio(Base):
     strategy: Mapped[str] = mapped_column(String(255))
 
     def __str__(self):
-        return (
-            f"[Portfolio: {self.name} | "
-            f"Strategy: {self.strategy}]"
-        )
+        return f"[Portfolio: {self.name} | Strategy: {self.strategy}]"
 
     def to_dict(self):
         return {

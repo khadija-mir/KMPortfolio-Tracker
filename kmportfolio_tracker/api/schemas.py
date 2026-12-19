@@ -16,6 +16,7 @@ def must_be_text(value):
         raise ValueError('must be sent as text, for example "10.50"')  # noqa: TRY004
     return value
 
+
 Money = Annotated[
     Decimal,
     BeforeValidator(must_be_text),

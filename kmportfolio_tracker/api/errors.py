@@ -14,7 +14,7 @@ from kmportfolio_tracker.errors import (
 logger = logging.getLogger(__name__)
 
 
-#match parents errors to specific child errors.
+# match parents errors to specific child errors.
 def status_for(error):
     if isinstance(error, NotFoundError):
         return 404
@@ -25,7 +25,7 @@ def status_for(error):
     return 400
 
 
-#business rule broken so refused
+# business rule broken so refused
 def rule_broken(error):
     status = status_for(error)
     logger.warning(
@@ -36,6 +36,7 @@ def rule_broken(error):
         error,
     )
     return {"error": str(error)}, status
+
 
 # Return every validation problem so the client can fix them together.
 def invalid_request(error):
@@ -57,8 +58,7 @@ def invalid_request(error):
     return {"error": "Invalid request", "problems": problems}, 400
 
 
-
-#return flask errors as JSON
+# return flask errors as JSON
 def http_error(error):
     logger.warning(
         "Rejected %s %s (%s): %s",
@@ -70,7 +70,7 @@ def http_error(error):
     return {"error": error.description}, error.code
 
 
-#log full error for debugging without exposing
+# log full error for debugging without exposing
 def unexpected_error(error):
     logger.exception("Unexpected error on %s %s", request.method, request.path)
     return {"error": "Something unexpected went wrong"}, 500

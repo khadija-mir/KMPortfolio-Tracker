@@ -33,23 +33,26 @@ def set_market_price(monkeypatch):
             if value is None:
                 raise PriceUnavailableError(f"No price available for {ticker}")
             return Decimal(value)
+
         monkeypatch.setattr(pricing_service, "get_price", price_for_ticker)
 
     return set_price
 
 
-#class inspo
-#staticpool = every session shared connection to same in-memory db
+# class inspo
+# staticpool = every session shared connection to same in-memory db
 @pytest.fixture
 def empty_db(monkeypatch):
     engine = create_engine(
         "sqlite://",
         poolclass=StaticPool,
     )
-    #SQLite supposedly ignores foreign key constraints by default, so we need to turn them on
+
+    # SQLite supposedly ignores foreign key constraints by default, so we need to turn them on
     @event.listens_for(engine, "connect")
     def enable_foreign_keys(connection, record):
         connection.execute("PRAGMA foreign_keys=ON")
+
     database.Base.metadata.create_all(engine)
     # mock db
     monkeypatch.setattr(database, "get_engine", lambda: engine)
@@ -57,7 +60,7 @@ def empty_db(monkeypatch):
     engine.dispose()
 
 
-#Create a portfolio w/ cash and asset for tests
+# Create a portfolio w/ cash and asset for tests
 @pytest.fixture
 def funded_portfolio(empty_db):
     cash_service.deposit(Decimal(1000))
@@ -68,13 +71,13 @@ def funded_portfolio(empty_db):
     )
 
 
-#let tests send requests without starting a server
+# let tests send requests without starting a server
 @pytest.fixture
 def client(empty_db):
     return create_app().test_client()
 
 
-#fund account and create starting asset and portfolio through the API
+# fund account and create starting asset and portfolio through the API
 @pytest.fixture
 def funded_client(client):
     response = client.post("/account/deposits", json={"amount": "1000.00"})

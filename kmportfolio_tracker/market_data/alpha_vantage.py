@@ -25,16 +25,12 @@ def fetch_price(ticker):
     }
 
     try:
-        response = requests.get(
-            BASE_URL, params=params, timeout=TIMEOUT_SECONDS
-        )
+        response = requests.get(BASE_URL, params=params, timeout=TIMEOUT_SECONDS)
         response.raise_for_status()
     except requests.RequestException as error:
         # Handle connection issues, timeouts, and HTTP errors.
         # Only log the error type so our API key isn't exposed.
-        logger.warning(
-            "Price request for %s failed: %s", ticker, type(error).__name__
-        )
+        logger.warning("Price request for %s failed: %s", ticker, type(error).__name__)
         raise PriceUnavailableError(
             f"Could not get a price for {ticker} right now"
         ) from error
@@ -47,9 +43,7 @@ def fetch_price(ticker):
             ticker,
             type(error).__name__,
         )
-        raise PriceUnavailableError(
-            f"No price available for {ticker}"
-        ) from error
+        raise PriceUnavailableError(f"No price available for {ticker}") from error
 
     quote = data.get("Global Quote") if isinstance(data, dict) else None
     if not quote:
@@ -66,9 +60,7 @@ def fetch_price(ticker):
             ticker,
             type(error).__name__,
         )
-        raise PriceUnavailableError(
-            f"No price available for {ticker}"
-        ) from error
+        raise PriceUnavailableError(f"No price available for {ticker}") from error
 
     if not price.is_finite() or price < 0:
         logger.warning("Quote for %s has an invalid price: %s", ticker, price)

@@ -17,6 +17,7 @@ def expected_trade(side, quantity, price):
 
 # buys
 
+
 # check that buying shares deducts the correct amount from cash
 def test_buying_takes_the_cost_from_cash(funded_client, set_market_price):
     set_market_price("100")
@@ -28,15 +29,11 @@ def test_buying_takes_the_cost_from_cash(funded_client, set_market_price):
 
     assert response.status_code == 201
     assert response.get_json() == expected_trade("buy", 3, 100)
-    assert funded_client.get("/account").get_json() == {
-        "cash_balance": "700.00"
-    }
+    assert funded_client.get("/account").get_json() == {"cash_balance": "700.00"}
 
 
 # check that a purchase using the full cash balance is allowed
-def test_buying_with_exactly_enough_cash_is_allowed(
-    funded_client, set_market_price
-):
+def test_buying_with_exactly_enough_cash_is_allowed(funded_client, set_market_price):
     set_market_price("100")
 
     response = funded_client.post(
@@ -45,15 +42,11 @@ def test_buying_with_exactly_enough_cash_is_allowed(
     )
 
     assert response.status_code == 201
-    assert funded_client.get("/account").get_json() == {
-        "cash_balance": "0.00"
-    }
+    assert funded_client.get("/account").get_json() == {"cash_balance": "0.00"}
 
 
 # check that a purchase one cent over the cash balance is refused
-def test_buying_one_cent_more_than_cash_is_refused(
-    funded_client, set_market_price
-):
+def test_buying_one_cent_more_than_cash_is_refused(funded_client, set_market_price):
     set_market_price("100")
 
     response = funded_client.post(
@@ -64,13 +57,10 @@ def test_buying_one_cent_more_than_cash_is_refused(
     assert response.status_code == 400
     assert response.get_json() == {
         "error": (
-            "Insufficient funds. Available cash: $1000.00; "
-            "amount needed: $1000.01."
+            "Insufficient funds. Available cash: $1000.00; amount needed: $1000.01."
         )
     }
-    assert funded_client.get("/account").get_json() == {
-        "cash_balance": "1000.00"
-    }
+    assert funded_client.get("/account").get_json() == {"cash_balance": "1000.00"}
 
 
 # check that a purchase beyond the cash balance returns the exact error
@@ -85,19 +75,14 @@ def test_buying_more_than_cash_is_refused(funded_client, set_market_price):
     assert response.status_code == 400
     assert response.get_json() == {
         "error": (
-            "Insufficient funds. Available cash: $1000.00; "
-            "amount needed: $1100.00."
+            "Insufficient funds. Available cash: $1000.00; amount needed: $1100.00."
         )
     }
-    assert funded_client.get("/account").get_json() == {
-        "cash_balance": "1000.00"
-    }
+    assert funded_client.get("/account").get_json() == {"cash_balance": "1000.00"}
 
 
 # check that buying from a portfolio that does not exist is refused
-def test_buying_in_an_unknown_portfolio_is_refused(
-    funded_client, set_market_price
-):
+def test_buying_in_an_unknown_portfolio_is_refused(funded_client, set_market_price):
     set_market_price("100")
 
     response = funded_client.post(
@@ -106,12 +91,8 @@ def test_buying_in_an_unknown_portfolio_is_refused(
     )
 
     assert response.status_code == 404
-    assert response.get_json() == {
-        "error": "No portfolio named 'Income' exists."
-    }
-    assert funded_client.get("/account").get_json() == {
-        "cash_balance": "1000.00"
-    }
+    assert response.get_json() == {"error": "No portfolio named 'Income' exists."}
+    assert funded_client.get("/account").get_json() == {"cash_balance": "1000.00"}
 
 
 # check that buying an asset that does not exist is refused
@@ -124,12 +105,8 @@ def test_buying_an_unknown_asset_is_refused(funded_client, set_market_price):
     )
 
     assert response.status_code == 404
-    assert response.get_json() == {
-        "error": "No asset exists with ticker 'ZZZ'."
-    }
-    assert funded_client.get("/account").get_json() == {
-        "cash_balance": "1000.00"
-    }
+    assert response.get_json() == {"error": "No asset exists with ticker 'ZZZ'."}
+    assert funded_client.get("/account").get_json() == {"cash_balance": "1000.00"}
 
 
 # check that invalid buy requests are refused without changing cash
@@ -157,15 +134,11 @@ def test_invalid_buy_is_refused(funded_client, set_market_price, body):
 
     assert response.status_code == 400
     assert response.get_json()["error"] == "Invalid request"
-    assert funded_client.get("/account").get_json() == {
-        "cash_balance": "1000.00"
-    }
+    assert funded_client.get("/account").get_json() == {"cash_balance": "1000.00"}
 
 
 # check that a buy is refused when no market price is available
-def test_buying_without_a_price_is_refused(
-    funded_client, set_market_price
-):
+def test_buying_without_a_price_is_refused(funded_client, set_market_price):
     set_market_price(None)
 
     response = funded_client.post(
@@ -174,15 +147,12 @@ def test_buying_without_a_price_is_refused(
     )
 
     assert response.status_code == 503
-    assert response.get_json() == {
-        "error": "No price available for AAPL"
-    }
-    assert funded_client.get("/account").get_json() == {
-        "cash_balance": "1000.00"
-    }
+    assert response.get_json() == {"error": "No price available for AAPL"}
+    assert funded_client.get("/account").get_json() == {"cash_balance": "1000.00"}
 
 
 # sells
+
 
 # check that selling shares adds the proceeds to cash at the current price
 def test_selling_adds_proceeds_to_cash(funded_client, set_market_price):
@@ -202,9 +172,7 @@ def test_selling_adds_proceeds_to_cash(funded_client, set_market_price):
     assert response.status_code == 201
     assert response.get_json() == expected_trade("sell", 2, 130)
     # $500 left after buying, + 2 x $130 = $760
-    assert funded_client.get("/account").get_json() == {
-        "cash_balance": "760.00"
-    }
+    assert funded_client.get("/account").get_json() == {"cash_balance": "760.00"}
 
 
 # check that all shares can be sold from a portfolio
@@ -224,18 +192,14 @@ def test_selling_every_share_is_allowed(funded_client, set_market_price):
 
     assert response.status_code == 201
     # $500 left after buying, + 5 x $130 = $1,150
-    assert funded_client.get("/account").get_json() == {
-        "cash_balance": "1150.00"
-    }
+    assert funded_client.get("/account").get_json() == {"cash_balance": "1150.00"}
     summary = funded_client.get("/portfolios/Growth/summary")
     assert summary.status_code == 200
     assert summary.get_json()["holdings"] == []
 
 
 # check that selling again after selling every share is refused as not held
-def test_selling_after_selling_every_share_is_refused(
-    funded_client, set_market_price
-):
+def test_selling_after_selling_every_share_is_refused(funded_client, set_market_price):
     set_market_price("100")
     buy = funded_client.post(
         "/portfolios/Growth/buys",
@@ -254,13 +218,9 @@ def test_selling_after_selling_every_share_is_refused(
     )
 
     assert response.status_code == 404
-    assert response.get_json() == {
-        "error": "No shares of 'AAPL' are held in 'Growth'."
-    }
+    assert response.get_json() == {"error": "No shares of 'AAPL' are held in 'Growth'."}
     # $500 left after buying, + 5 x $100 back from the first sale
-    assert funded_client.get("/account").get_json() == {
-        "cash_balance": "1000.00"
-    }
+    assert funded_client.get("/account").get_json() == {"cash_balance": "1000.00"}
 
 
 # check that selling more shares than held is refused without changing holdings
@@ -282,9 +242,7 @@ def test_selling_more_than_held_is_refused(funded_client, set_market_price):
     assert response.get_json() == {
         "error": "You hold 5.0000 shares, so you cannot sell 6.0000."
     }
-    assert funded_client.get("/account").get_json() == {
-        "cash_balance": "500.00"
-    }
+    assert funded_client.get("/account").get_json() == {"cash_balance": "500.00"}
 
     summary = funded_client.get("/portfolios/Growth/summary")
     assert summary.status_code == 200
@@ -292,9 +250,7 @@ def test_selling_more_than_held_is_refused(funded_client, set_market_price):
 
 
 # check that selling an asset with no holdings is refused
-def test_selling_an_asset_not_held_is_refused(
-    funded_client, set_market_price
-):
+def test_selling_an_asset_not_held_is_refused(funded_client, set_market_price):
     set_market_price("100")
     added = funded_client.post(
         "/assets",
@@ -308,18 +264,12 @@ def test_selling_an_asset_not_held_is_refused(
     )
 
     assert response.status_code == 404
-    assert response.get_json() == {
-        "error": "No shares of 'MSFT' are held in 'Growth'."
-    }
-    assert funded_client.get("/account").get_json() == {
-        "cash_balance": "1000.00"
-    }
+    assert response.get_json() == {"error": "No shares of 'MSFT' are held in 'Growth'."}
+    assert funded_client.get("/account").get_json() == {"cash_balance": "1000.00"}
 
 
 # check that selling from a portfolio that does not exist is refused
-def test_selling_from_an_unknown_portfolio_is_refused(
-    funded_client, set_market_price
-):
+def test_selling_from_an_unknown_portfolio_is_refused(funded_client, set_market_price):
     set_market_price("100")
 
     response = funded_client.post(
@@ -328,12 +278,8 @@ def test_selling_from_an_unknown_portfolio_is_refused(
     )
 
     assert response.status_code == 404
-    assert response.get_json() == {
-        "error": "No portfolio named 'Income' exists."
-    }
-    assert funded_client.get("/account").get_json() == {
-        "cash_balance": "1000.00"
-    }
+    assert response.get_json() == {"error": "No portfolio named 'Income' exists."}
+    assert funded_client.get("/account").get_json() == {"cash_balance": "1000.00"}
 
 
 # check that invalid sell requests are refused without changing cash
@@ -366,15 +312,11 @@ def test_invalid_sell_is_refused(funded_client, set_market_price, body):
 
     assert response.status_code == 400
     assert response.get_json()["error"] == "Invalid request"
-    assert funded_client.get("/account").get_json() == {
-        "cash_balance": "500.00"
-    }
+    assert funded_client.get("/account").get_json() == {"cash_balance": "500.00"}
 
 
 # check that a sale is refused when no market price is available
-def test_selling_without_a_price_is_refused(
-    funded_client, set_market_price
-):
+def test_selling_without_a_price_is_refused(funded_client, set_market_price):
     set_market_price("100")
     buy = funded_client.post(
         "/portfolios/Growth/buys",
@@ -389,9 +331,5 @@ def test_selling_without_a_price_is_refused(
     )
 
     assert response.status_code == 503
-    assert response.get_json() == {
-        "error": "No price available for AAPL"
-    }
-    assert funded_client.get("/account").get_json() == {
-        "cash_balance": "500.00"
-    }
+    assert response.get_json() == {"error": "No price available for AAPL"}
+    assert funded_client.get("/account").get_json() == {"cash_balance": "500.00"}

@@ -46,9 +46,7 @@ def test_fetch_price_raises_error_when_quote_is_missing(monkeypatch):
     monkeypatch.setattr(
         alpha_vantage.requests,
         "get",
-        lambda *args, **kwargs: FakeResponse(
-            {"Information": "limit reached"}
-        ),
+        lambda *args, **kwargs: FakeResponse({"Information": "limit reached"}),
     )
 
     with pytest.raises(PriceUnavailableError):
@@ -66,6 +64,7 @@ def test_fetch_price_raises_error_on_timeout(monkeypatch):
 
     with pytest.raises(PriceUnavailableError):
         alpha_vantage.fetch_price("AAPL")
+
 
 # check that an HTTP error raises PriceUnavailableError
 def test_fetch_price_raises_error_on_http_error_status(monkeypatch):
@@ -116,9 +115,7 @@ def test_fetch_price_raises_error_when_price_is_missing(monkeypatch):
     monkeypatch.setattr(
         alpha_vantage.requests,
         "get",
-        lambda *args, **kwargs: FakeResponse(
-            {"Global Quote": {"01. symbol": "AAPL"}}
-        ),
+        lambda *args, **kwargs: FakeResponse({"Global Quote": {"01. symbol": "AAPL"}}),
     )
 
     with pytest.raises(PriceUnavailableError):
@@ -132,9 +129,7 @@ def test_fetch_price_raises_error_when_price_is_not_a_number(monkeypatch):
     monkeypatch.setattr(
         alpha_vantage.requests,
         "get",
-        lambda *args, **kwargs: FakeResponse(
-            {"Global Quote": {"05. price": "abc"}}
-        ),
+        lambda *args, **kwargs: FakeResponse({"Global Quote": {"05. price": "abc"}}),
     )
 
     with pytest.raises(PriceUnavailableError):
@@ -148,13 +143,12 @@ def test_fetch_price_raises_error_when_price_is_negative(monkeypatch):
     monkeypatch.setattr(
         alpha_vantage.requests,
         "get",
-        lambda *args, **kwargs: FakeResponse(
-            {"Global Quote": {"05. price": "-1.00"}}
-        ),
+        lambda *args, **kwargs: FakeResponse({"Global Quote": {"05. price": "-1.00"}}),
     )
 
     with pytest.raises(PriceUnavailableError):
         alpha_vantage.fetch_price("AAPL")
+
 
 # check that fetch_price passes the configured timeout to the request
 def test_fetch_price_uses_a_timeout(monkeypatch):
@@ -171,10 +165,9 @@ def test_fetch_price_uses_a_timeout(monkeypatch):
 
     assert request_kwargs[0]["timeout"] == alpha_vantage.TIMEOUT_SECONDS
 
+
 # check that the API key is not logged when a request fails
-def test_api_key_is_not_logged_when_the_request_fails(
-    monkeypatch, caplog
-):
+def test_api_key_is_not_logged_when_the_request_fails(monkeypatch, caplog):
     monkeypatch.setenv("ALPHAVANTAGE_API_KEY", "test-key")
 
     def failed_request(*args, **kwargs):
@@ -182,9 +175,7 @@ def test_api_key_is_not_logged_when_the_request_fails(
             "failed for url https://example.com/?apikey=test-key"
         )
 
-    monkeypatch.setattr(
-        alpha_vantage.requests, "get", failed_request
-    )
+    monkeypatch.setattr(alpha_vantage.requests, "get", failed_request)
 
     with caplog.at_level(logging.WARNING), pytest.raises(PriceUnavailableError):
         alpha_vantage.fetch_price("AAPL")

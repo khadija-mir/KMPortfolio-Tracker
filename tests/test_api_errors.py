@@ -49,12 +49,10 @@ def test_unexpected_error_returns_calm_500(client, monkeypatch, caplog):
     response = client.get("/account")
 
     assert response.status_code == 500
-    assert response.get_json() == {
-        "error": "Something unexpected went wrong"
-    }
+    assert response.get_json() == {"error": "Something unexpected went wrong"}
     assert "secret detail" not in response.get_data(as_text=True)
 
-    #the full traceback goes to the log instead, so the bug can be found
+    # the full traceback goes to the log instead, so the bug can be found
     assert "Unexpected error on GET /account" in caplog.text
     assert "RuntimeError: secret detail" in caplog.text
 

@@ -20,6 +20,7 @@ from kmportfolio_tracker.storage import (
 
 logger = logging.getLogger(__name__)
 
+
 def create_portfolio(name, strategy):
     name = name.strip()
     strategy = strategy.strip()
@@ -28,9 +29,7 @@ def create_portfolio(name, strategy):
             "Portfolio name and strategy description are required."
         )
     with database.transaction() as session:
-        existing_portfolio = portfolio_store.get_portfolio(
-            session, name
-        )
+        existing_portfolio = portfolio_store.get_portfolio(session, name)
         if existing_portfolio is not None:
             existing_name = existing_portfolio.name
             raise DuplicatePortfolioError(
@@ -41,20 +40,21 @@ def create_portfolio(name, strategy):
         logger.info("Created portfolio %s", name)
     return portfolio
 
+
 # Return all portfolios
 def list_portfolios():
     with database.transaction() as session:
         return portfolio_store.list_portfolios(session)
+
 
 # Find a portfolio by name
 def get_portfolio(session, name):
     name = name.strip()
     portfolio = portfolio_store.get_portfolio(session, name)
     if portfolio is None:
-        raise PortfolioNotFoundError(
-            f"No portfolio named '{name}' exists."
-        )
+        raise PortfolioNotFoundError(f"No portfolio named '{name}' exists.")
     return portfolio
+
 
 # Rebuild positions by replaying the portfolio's transactions
 def get_positions(session, portfolio):
@@ -71,6 +71,7 @@ def get_positions(session, portfolio):
     # Keep fully sold positions because they may have realized gains
     return positions
 
+
 # Delete a portfolio if it no longer holds any shares
 def delete_portfolio(name):
     with database.transaction() as session:
@@ -85,6 +86,7 @@ def delete_portfolio(name):
         transaction_store.delete_transactions(session, portfolio)
         portfolio_store.delete_portfolio(session, portfolio)
         logger.info("Deleted portfolio %s", name)
+
 
 # Build a report for a portfolio by name.
 def get_portfolio_report(portfolio_name):
@@ -111,9 +113,7 @@ def get_portfolio_report(portfolio_name):
                 missing_prices.append(ticker)
             else:
                 market_value_total += position.market_value(current_price)
-                unrealized_gain_total += position.unrealized_gain(
-                    current_price
-                )
+                unrealized_gain_total += position.unrealized_gain(current_price)
             holdings.append(HoldingRow(position, current_price))
         # Missing prices make the overall market value and unrealized gain incomplete.
         if missing_prices:

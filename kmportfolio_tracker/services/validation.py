@@ -14,9 +14,11 @@ def to_decimal(value, label):
         raise InvalidAmountError(f"{label} must be a finite number.")
     return amount
 
+
 # Round monetary amounts to cents using standard half-up rounding
 def round_to_cents(amount):
     return amount.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+
 
 # Round quantities and share prices to four decimal places
 def round_to_four_places(value):

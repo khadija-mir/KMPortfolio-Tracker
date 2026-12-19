@@ -6,7 +6,7 @@ from kmportfolio_tracker.services import asset_service
 bp = Blueprint("assets", __name__)
 
 
-#validate new asset, add it and return
+# validate new asset, add it and return
 @bp.post("/assets")
 def create_asset():
     new = NewAsset.model_validate_json(request.get_data())
@@ -14,7 +14,7 @@ def create_asset():
     return asset.to_dict(), 201
 
 
-#list every asset
+# list every asset
 @bp.get("/assets")
 def get_assets():
     assets = asset_service.list_assets()

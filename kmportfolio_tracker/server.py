@@ -13,13 +13,14 @@ logger = logging.getLogger(__name__)
 
 def configure_logging():
     logging.basicConfig(
-        #log to a file so user screen not overloaded
+        # log to a file so user screen not overloaded
         filename="app.log",
         level=logging.INFO,
         format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
         encoding="utf-8",
     )
     logging.getLogger("werkzeug").addHandler(logging.StreamHandler())
+
 
 def main():
     configure_logging()
@@ -35,13 +36,11 @@ def main():
         return
     except KeyError as error:
         logger.exception("A required database setting is missing")
-        print(
-            f"Missing database setting: {error}. "
-            "Check your .env file."
-        )
+        print(f"Missing database setting: {error}. Check your .env file.")
         return
     # Keep debug off so the development debugger is not exposed.
     create_app().run(port=PORT, debug=False)
+
 
 if __name__ == "__main__":
     main()

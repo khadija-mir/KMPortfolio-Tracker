@@ -23,23 +23,22 @@ from kmportfolio_tracker.storage import transaction_store
 
 logger = logging.getLogger(__name__)
 
+
 # Buy shares and record the transaction in the database
 def buy_asset(portfolio_name, ticker, quantity):
     quantity = to_decimal(quantity, "Purchase quantity")
     quantity = round_to_four_places(quantity)
     if quantity <= 0:
-        raise InvalidQuantityError(
-            "Purchase quantity must be greater than zero."
-        )
+        raise InvalidQuantityError("Purchase quantity must be greater than zero.")
     with database.transaction() as session:
         asset = asset_service.get_asset(session, ticker)
         portfolio = portfolio_service.get_portfolio(session, portfolio_name)
-        #get price
+        # get price
         price = pricing_service.get_price(asset.ticker)
         price = round_to_four_places(price)
-        #round total cost
+        # round total cost
         total_cost = round_to_cents(quantity * price)
-        #cash service handles the insufficient-funds rule.
+        # cash service handles the insufficient-funds rule.
         cash_service.spend(session, total_cost)
         transaction = Transaction(
             portfolio=portfolio,
@@ -53,7 +52,10 @@ def buy_asset(portfolio_name, ticker, quantity):
 
     logger.info(
         "Bought %s shares of %s at %s in %s",
-        quantity, asset.ticker, price, portfolio.name,
+        quantity,
+        asset.ticker,
+        price,
+        portfolio.name,
     )
 
     return transaction
@@ -64,9 +66,7 @@ def sell_asset(portfolio_name, ticker, quantity):
     quantity = to_decimal(quantity, "Sale quantity")
     quantity = round_to_four_places(quantity)
     if quantity <= 0:
-        raise InvalidQuantityError(
-            "Sale quantity must be greater than zero."
-        )
+        raise InvalidQuantityError("Sale quantity must be greater than zero.")
     with database.transaction() as session:
         asset = asset_service.get_asset(session, ticker)
         portfolio = portfolio_service.get_portfolio(session, portfolio_name)
@@ -75,18 +75,16 @@ def sell_asset(portfolio_name, ticker, quantity):
         position = positions.get(asset.ticker)
         if position is None or position.quantity <= 0:
             raise PositionNotFoundError(
-                f"No shares of '{asset.ticker}' are held in "
-                f"'{portfolio.name}'."
+                f"No shares of '{asset.ticker}' are held in '{portfolio.name}'."
             )
         if quantity > position.quantity:
             raise InsufficientSharesError(
-                f"You hold {position.quantity} shares, "
-                f"so you cannot sell {quantity}."
+                f"You hold {position.quantity} shares, so you cannot sell {quantity}."
             )
-        #fetch prices after above checks pass.
+        # fetch prices after above checks pass.
         price = pricing_service.get_price(asset.ticker)
         price = round_to_four_places(price)
-        #round before adding to balance
+        # round before adding to balance
         proceeds = round_to_cents(quantity * price)
         # Calculate realized gain before recording the sale
         realized_gain = position.sell(quantity, price)

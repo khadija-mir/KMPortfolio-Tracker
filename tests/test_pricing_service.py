@@ -7,7 +7,7 @@ from kmportfolio_tracker.errors import PriceUnavailableError
 from kmportfolio_tracker.market_data import alpha_vantage
 from kmportfolio_tracker.services import pricing_service
 
-#save real before fixture subs it.
+# save real before fixture subs it.
 real_get_price = pricing_service.get_price
 
 
@@ -44,9 +44,7 @@ def test_second_request_within_cache_time_uses_the_cache(monkeypatch):
     now = [1000.0]
     calls = []
 
-    monkeypatch.setattr(
-        pricing_service.time, "monotonic", lambda: now[0]
-    )
+    monkeypatch.setattr(pricing_service.time, "monotonic", lambda: now[0])
 
     def fake_fetch_price(ticker):
         calls.append(ticker)
@@ -69,9 +67,7 @@ def test_request_after_cache_time_fetches_again(monkeypatch):
     calls = []
     prices = [Decimal(100), Decimal(110)]
 
-    monkeypatch.setattr(
-        pricing_service.time, "monotonic", lambda: now[0]
-    )
+    monkeypatch.setattr(pricing_service.time, "monotonic", lambda: now[0])
 
     def fake_fetch_price(ticker):
         calls.append(ticker)
@@ -95,9 +91,7 @@ def test_failure_is_not_cached(monkeypatch):
     def fake_fetch_price(ticker):
         calls.append(ticker)
         if len(calls) == 1:
-            raise PriceUnavailableError(
-                f"No price available for {ticker}"
-            )
+            raise PriceUnavailableError(f"No price available for {ticker}")
         return Decimal(100)
 
     monkeypatch.setattr(alpha_vantage, "fetch_price", fake_fetch_price)

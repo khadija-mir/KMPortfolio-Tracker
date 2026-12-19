@@ -20,7 +20,7 @@ def get_price(ticker):
         if time.monotonic() - fetched_at < CACHE_SECONDS:
             logger.info("Price for %s from cache", ticker)
             return price
-    #fetch_price raises on failure so no failure gets stored.
+    # fetch_price raises on failure so no failure gets stored.
     price = alpha_vantage.fetch_price(ticker)
     _cache[ticker] = (price, time.monotonic())
     return price
