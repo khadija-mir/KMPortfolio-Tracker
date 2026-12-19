@@ -137,6 +137,23 @@ def test_invalid_buy_is_refused(funded_client, set_market_price, body):
     assert funded_client.get("/account").get_json() == {"cash_balance": "1000.00"}
 
 
+# check that a purchase quantity beyond the database limit is refused
+def test_buying_with_a_quantity_that_is_too_large_is_refused(
+    funded_client,
+    set_market_price,
+):
+    set_market_price("100")
+
+    response = funded_client.post(
+        "/portfolios/Growth/buys",
+        json={"ticker": "AAPL", "quantity": "1e30"},
+    )
+
+    assert response.status_code == 400
+    assert response.get_json() == {"error": "Purchase quantity is too large."}
+    assert funded_client.get("/account").get_json() == {"cash_balance": "1000.00"}
+
+
 # check that a buy is refused when no market price is available
 def test_buying_without_a_price_is_refused(funded_client, set_market_price):
     set_market_price(None)

@@ -2,6 +2,9 @@ from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
 from kmportfolio_tracker.errors import InvalidAmountError
 
+# Larger values exceed DB cols and can make Decimal quantize fail
+MAX_AMOUNT = Decimal(1000000000)
+
 
 # Convert an input into a Decimal + ensure valid finite number
 def to_decimal(value, label):
@@ -12,6 +15,8 @@ def to_decimal(value, label):
     # Reject values like NaN and Infinity because they aren't valid amounts
     if not amount.is_finite():
         raise InvalidAmountError(f"{label} must be a finite number.")
+    if abs(amount) >= MAX_AMOUNT:
+        raise InvalidAmountError(f"{label} is too large.")
     return amount
 
 

@@ -53,3 +53,11 @@ def test_non_finite_deposit_is_refused(empty_db, amount):
         cash_service.deposit(amount)
     # Invalid deposits leave the balance at $0
     assert cash_service.get_balance() == Decimal(0)
+
+
+# Reject a deposit that is too large without changing the balance.
+def test_deposit_that_is_too_large_is_refused(empty_db):
+    with pytest.raises(InvalidAmountError):
+        cash_service.deposit("1e30")
+
+    assert cash_service.get_balance() == Decimal("0.00")
