@@ -25,11 +25,7 @@ def deposit(amount):
         balance = account_store.get_cash_balance(session)
         account_store.set_cash_balance(session, balance + amount)
 
-        logger.info(
-            "Deposited %s; balance is %s",
-            amount,
-            balance + amount,
-        )
+    logger.info("Deposited %s; balance is %s", amount, balance + amount)
 
 
 # Return the current account cash balance.

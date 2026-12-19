@@ -37,7 +37,7 @@ def create_portfolio(name, strategy):
             )
         portfolio = Portfolio(name=name, strategy=strategy)
         portfolio_store.add_portfolio(session, portfolio)
-        logger.info("Created portfolio %s", name)
+    logger.info("Created portfolio %s", name)
     return portfolio
 
 
@@ -85,7 +85,7 @@ def delete_portfolio(name):
         # Delete the trades before deleting the portfolio they reference
         transaction_store.delete_transactions(session, portfolio)
         portfolio_store.delete_portfolio(session, portfolio)
-        logger.info("Deleted portfolio %s", name)
+    logger.info("Deleted portfolio %s", name)
 
 
 # Build a report for a portfolio by name.

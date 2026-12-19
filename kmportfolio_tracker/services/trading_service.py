@@ -98,12 +98,13 @@ def sell_asset(portfolio_name, ticker, quantity):
             trade_date=date.today(),
         )
         transaction_store.add_transaction(session, transaction)
-        logger.info(
-            "Sold %s shares of %s at %s in %s; realized gain %s",
-            quantity,
-            asset.ticker,
-            price,
-            portfolio.name,
-            realized_gain,
-        )
+
+    logger.info(
+        "Sold %s shares of %s at %s in %s; realized gain %s",
+        quantity,
+        asset.ticker,
+        price,
+        portfolio.name,
+        realized_gain,
+    )
     return transaction

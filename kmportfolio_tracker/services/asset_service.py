@@ -27,7 +27,7 @@ def add_asset(ticker, name):
         asset = Asset(ticker=ticker, name=name)
         asset_store.add_asset(session, asset)
 
-        logger.info("Created asset %s", ticker)
+    logger.info("Created asset %s", ticker)
     return asset
 
 
