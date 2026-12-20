@@ -1,3 +1,5 @@
+import pytest
+
 from kmportfolio_tracker.services import cash_service
 
 
@@ -57,3 +59,43 @@ def test_refusal_is_logged_with_method_path_and_status(client, caplog):
 
     assert response.status_code == 404
     assert "Rejected GET /portfolios/Income/summary (404)" in caplog.text
+
+
+@pytest.mark.parametrize(
+    ("url", "body", "field"),
+    [
+        (
+            "/account/deposits",
+            {"amount": "10.00", "bonus": "5"},
+            "bonus",
+        ),
+        (
+            "/assets",
+            {"ticker": "IBM", "name": "IBM", "price": "1"},
+            "price",
+        ),
+        (
+            "/portfolios",
+            {"name": "Income", "strategy": "x", "owner": "me"},
+            "owner",
+        ),
+    ],
+    ids=["deposit", "asset", "portfolio"],
+)
+def test_extra_fields_are_refused_without_changing_data(
+    funded_client, url, body, field
+):
+    # extra fields are refused on every endpoint, so unexpected fields can't slip through
+    response = funded_client.post(url, json=body)
+
+    assert response.status_code == 400
+    assert response.get_json()["error"] == "Invalid request"
+    assert response.get_json()["problems"][0]["field"] == field
+
+    assert funded_client.get("/account").get_json() == {"cash_balance": "1000.00"}
+    assert funded_client.get("/assets").get_json() == {
+        "assets": [{"ticker": "AAPL", "name": "Apple Inc."}]
+    }
+    assert funded_client.get("/portfolios").get_json() == {
+        "portfolios": [{"name": "Growth", "strategy": "Long-term growth"}]
+    }
