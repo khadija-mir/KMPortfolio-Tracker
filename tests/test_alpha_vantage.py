@@ -66,10 +66,13 @@ def test_fetch_price_raises_error_on_timeout(monkeypatch):
 def test_fetch_price_raises_error_on_http_error_status(monkeypatch):
     monkeypatch.setenv("ALPHAVANTAGE_API_KEY", "test-key")
 
+    # the body has a valid price, so only the status check can refuse it
     monkeypatch.setattr(
         alpha_vantage.requests,
         "get",
-        lambda *args, **kwargs: FakeResponse({}, status_error=True),
+        lambda *args, **kwargs: FakeResponse(
+            {"Global Quote": {"05. price": "100.00"}}, status_error=True
+        ),
     )
 
     with pytest.raises(PriceUnavailableError):
