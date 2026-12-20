@@ -274,3 +274,34 @@ def test_summary_includes_realized_gain_from_sales(funded_client, set_market_pri
         "realized_gain_total": "30.00",
         "missing_prices": [],
     }
+
+
+def test_deleting_a_fully_sold_portfolio_keeps_the_cash(
+    funded_client, set_market_price
+):
+    set_market_price("100")
+    purchase = funded_client.post(
+        "/portfolios/Growth/buys",
+        json={"ticker": "AAPL", "quantity": "5.0000"},
+    )
+    assert purchase.status_code == 201
+
+    set_market_price("130")
+    sale = funded_client.post(
+        "/portfolios/Growth/sells",
+        json={"ticker": "AAPL", "quantity": "5.0000"},
+    )
+    assert sale.status_code == 201
+
+    response = funded_client.delete("/portfolios/Growth")
+
+    assert response.status_code == 204
+    assert response.data == b""
+
+    account = funded_client.get("/account")
+    assert account.status_code == 200
+    assert account.get_json() == {"cash_balance": "1150.00"}
+
+    portfolios = funded_client.get("/portfolios")
+    assert portfolios.status_code == 200
+    assert portfolios.get_json() == {"portfolios": []}
