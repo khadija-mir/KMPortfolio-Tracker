@@ -158,3 +158,25 @@ def test_selling_an_unknown_asset_is_refused(funded_portfolio):
     with pytest.raises(AssetNotFoundError):
         trading_service.sell_asset("Growth", "ZZZ", Decimal(1))
     assert cash_service.get_balance() == Decimal("1000.00")
+
+
+def test_sale_proceeds_are_rounded_before_reaching_cash(
+    funded_portfolio, set_market_price, monkeypatch
+):
+    set_market_price("100")
+    trading_service.buy_asset("Growth", "AAPL", Decimal(3))
+
+    # record the amount sell_asset hands to cash, then let the real deposit happen
+    received = []
+    real_receive = cash_service.receive
+
+    def recording_receive(session, amount):
+        received.append(amount)
+        real_receive(session, amount)
+
+    monkeypatch.setattr(cash_service, "receive", recording_receive)
+
+    set_market_price("33.3333")
+    trading_service.sell_asset("Growth", "AAPL", Decimal(3))
+    # 3 x $33.3333 = $99.9999, rounded in Python to $100.00 before reaching cash
+    assert received == [Decimal("100.00")]
