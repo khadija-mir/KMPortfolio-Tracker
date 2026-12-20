@@ -172,15 +172,15 @@ ruff format
 
 The project is organized into separate packages so that each part of the application has its own responsibility.
 
-- `api/` – Contains the Flask application factory, error handlers in `errors.py`, request validation schemas in `schemas.py`, and API routes organized into separate blueprints.
-- `market_data/` – Contains the Alpha Vantage client used to retrieve live asset prices. This provides one entry point for external market data.
-- `models/` – Defines the database tables and the Position class, which is calculated from transaction data rather than stored as a separate database table.
-- `storage/` – Handles database operations, such as adding, retrieving, updating, and deleting records.
-- `services/` – Contains the application's business logic and validation.
-- `errors/` – Contains custom exceptions used by the application.
-- `tests/` – Contains automated tests for the business rules, calculations, API endpoints, and external price handling.
-- `server.py` – Starts the Flask web server.
-- `database.py` – Sets up the database engine, sessions, and transactions.
+- `api/`: Contains the Flask application factory, error handlers in `errors.py`, request validation schemas in `schemas.py`, and API routes organized into separate blueprints.
+- `market_data/`: Contains the Alpha Vantage client used to retrieve live asset prices. This provides one entry point for external market data.
+- `models/`: Defines the database tables and the Position class, which is calculated from transaction data rather than stored as a separate database table.
+- `storage/`: Handles database operations, such as adding, retrieving, updating, and deleting records.
+- `services/`: Contains the application's business logic and validation.
+- `errors/`: Contains custom exceptions used by the application.
+- `tests/`: Contains automated tests for the business rules, calculations, API endpoints, and external price handling.
+- `server.py`: Starts the Flask web server.
+- `database.py`: Sets up the database engine, sessions, and transactions.
 
 ## Design Decisions For Assignment 3 (updated from Assignment 2)
 
