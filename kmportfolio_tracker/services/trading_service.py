@@ -80,7 +80,7 @@ def sell_asset(portfolio_name, ticker, quantity):
             raise InsufficientSharesError(
                 f"You hold {position.quantity} shares, so you cannot sell {quantity}."
             )
-        # fetch prices after above checks pass. if not enough shared to sell, don't fetch price
+        # fetch prices after above checks pass. if not enough shares to sell, don't fetch price
         price = pricing_service.get_price(asset.ticker)
         price = round_to_four_places(price)
         # round before adding to balance

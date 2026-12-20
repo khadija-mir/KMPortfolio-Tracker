@@ -14,7 +14,7 @@ from kmportfolio_tracker.errors import (
 logger = logging.getLogger(__name__)
 
 
-# map parents errors to status code for specific errors type
+# map parent errors to status code for specific error type
 def status_for(error):
     if isinstance(error, NotFoundError):
         return 404

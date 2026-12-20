@@ -5,7 +5,7 @@ from sqlalchemy import select
 from kmportfolio_tracker.models.account import Account
 
 
-# Get acct, create if neccessary = balance operations always have an account to work with this way
+# Get acct, create if necessary = balance operations always have an account to work with this way
 def get_account(session):
     account = session.scalars(select(Account)).first()
     if account is None:
