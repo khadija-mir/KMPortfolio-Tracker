@@ -279,6 +279,7 @@ def test_summary_includes_realized_gain_from_sales(funded_client, set_market_pri
 def test_deleting_a_fully_sold_portfolio_keeps_the_cash(
     funded_client, set_market_price
 ):
+    # buy and then sell every share, so the portfolio has trade history but no holdings
     set_market_price("100")
     purchase = funded_client.post(
         "/portfolios/Growth/buys",
@@ -298,6 +299,8 @@ def test_deleting_a_fully_sold_portfolio_keeps_the_cash(
     assert response.status_code == 204
     assert response.data == b""
 
+    # deleting the portfolio doesn't undo its trades: the sale proceeds stay in cash
+    # $1,000 - 5 x $100 + 5 x $130 = $1,150
     account = funded_client.get("/account")
     assert account.status_code == 200
     assert account.get_json() == {"cash_balance": "1150.00"}
