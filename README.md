@@ -1,48 +1,48 @@
 # KMPortfolio-Tracker
- 
-KMPortfolio-Tracker is a portfolio tracker that lets users manage cash, portfolios, assets, and trades. It tracks holdings, average cost, realized gains, and unrealized gains. For Assignment 3, I expanded the application into a Flask web service with a JSON API. The application retrieves live asset prices from Alpha Vantage. 
- 
+
+KMPortfolio-Tracker is a portfolio tracker that lets users manage cash, portfolios, assets, and trades. It tracks holdings, average cost, realized gains, and unrealized gains. For Assignment 3, I expanded the application into a Flask web service with a JSON API. The application retrieves live asset prices from Alpha Vantage.
+
 ## Setup and Running the App
- 
+
 ### 1. Clone the repository
- 
+
 Open PowerShell and run:
- 
+
 ```powershell
 git clone https://github.com/khadija-mir/KMPortfolio-Tracker.git
 cd KMPortfolio-Tracker
 ```
- 
+
 ### 2. Set up the MySQL database
- 
+
 Install and start MySQL Community Server 9.7.
- 
+
 Open MySQL Workbench or the MySQL command line and create the database and user:
- 
+
 ```sql
 CREATE DATABASE portfolio_tracker;
- 
+
 CREATE USER 'tracker'@'localhost' IDENTIFIED BY 'your-password-here';
- 
+
 GRANT ALL PRIVILEGES ON portfolio_tracker.* TO 'tracker'@'localhost';
- 
+
 FLUSH PRIVILEGES;
 ```
- 
+
 You can replace `your-password-here` with a password of your choice.
- 
+
 ### 3. Configure the environment variables
- 
+
 Copy the example environment file:
- 
+
 ```powershell
 Copy-Item .env.example .env
 ```
- 
+
 Open `.env` and update the values to match your MySQL setup. Make sure the password matches the one you used when creating the MySQL user.
- 
+
 The application uses these environment variables:
- 
+
 ```text
 DB_HOST=localhost
 DB_PORT=3306
@@ -51,18 +51,18 @@ DB_USER=tracker
 DB_PASSWORD=your-password-here
 ALPHAVANTAGE_API_KEY=your-key-here
 ```
-A free Alpha Vantage API key can be obtained from [alphavantage.co](https://www.alphavantage.co/support/#api-key). 
- 
+A free Alpha Vantage API key can be obtained from [alphavantage.co](https://www.alphavantage.co/support/#api-key).
+
 The `.env` file contains local database credentials and API keys that should not be committed to Git. The `.env.example` file is included so that someone setting up the project knows which variables are needed.
- 
+
 ### 4. Create a virtual environment and install dependencies
- 
+
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 ```
- 
+
 ### 5. Run the application
 
 Start the Flask web server with:
@@ -71,13 +71,13 @@ Start the Flask web server with:
 python -m kmportfolio_tracker.server
 ```
 
-The application runs at `http://127.0.0.1:8000`. Debug mode is off. Press `Ctrl+C` in the terminal to stop the server. 
+The application runs at `http://127.0.0.1:8000`. Debug mode is off. Press `Ctrl+C` in the terminal to stop the server.
 
-The application creates the database tables automatically when it starts. Application logs are saved in `app.log`, including refused requests (method, path, and status) and complete tracebacks for unexpected errors. Each request also prints a line in the terminal while the server is running. 
+The application creates the database tables automatically when it starts. Application logs are saved in `app.log`, including refused requests (method, path, and status) and complete tracebacks for unexpected errors. Each request also prints a line in the terminal while the server is running.
 
 ## Using the API
 
-The application provides a JSON API for managing accounts, assets, portfolios, and transactions. The following table lists the available endpoints. 
+The application provides a JSON API for managing accounts, assets, portfolios, and transactions. The following table lists the available endpoints.
 
 | Method | Endpoint | Request body | Success |
 |---|---|---|---|
@@ -150,26 +150,26 @@ Invalid request bodies can also include a `problems` list with details about the
 | 500 | Unexpected server error. |
 
 ## Running the Tests
- 
+
 The tests use pytest and an in-memory SQLite database instead of the actual MySQL database. They do not require a MySQL connection or an Alpha Vantage API key. External prices are replaced with a known stand-in so that the expected market values and gains are predictable.
- 
+
 Run the test suite with:
- 
+
 ```powershell
 python -m pytest
 ```
- 
+
 The tests create a fresh database for each test, so they do not use or modify my actual MySQL data.
- 
+
 To check code quality and formatting with Ruff, run:
- 
+
 ```powershell
 ruff check
 ruff format
 ```
- 
+
 ## Package Layout
- 
+
 The project is organized into separate packages so that each part of the application has its own responsibility.
 
 - `api/` – Contains the Flask application factory, error handlers in `errors.py`, request validation schemas in `schemas.py`, and API routes organized into separate blueprints.
@@ -178,36 +178,36 @@ The project is organized into separate packages so that each part of the applica
 - `storage/` – Handles database operations, such as adding, retrieving, updating, and deleting records.
 - `services/` – Contains the application's business logic and validation.
 - `errors/` – Contains custom exceptions used by the application.
-- `tests/` – Contains automated tests for the business rules, calculations, API endpoints, and external price handling. 
+- `tests/` – Contains automated tests for the business rules, calculations, API endpoints, and external price handling.
 - `server.py` – Starts the Flask web server.
 - `database.py` – Sets up the database engine, sessions, and transactions.
 
 ## Design Decisions For Assignment 3 (updated from Assignment 2)
- 
+
 ### 1. Where do current prices come from and why?
- 
+
 Current asset prices are retrieved live from Alpha Vantage when the application needs them for portfolio summaries, purchases, and sales. I use `pricing_service` and `alpha_vantage` as the single entry point for price requests, so the rest of the application does not need to know where the prices come from.
 
 Prices are cached in memory for five minutes to reduce repeated API requests while still allowing prices to refresh regularly. They are not stored in the database. I removed the original `prices` table because a stored price could become outdated.
 
 If a price cannot be retrieved from Alpha Vantage because of a timeout, request limit, unknown ticker, or missing price in the response, the application raises a business error. Purchases and sales are rejected with a `503` response, and no transaction or account changes are made. Portfolio summaries can still be retrieved, but the affected holding's price and value are shown as `null`. Totals that depend on the missing price are also shown as `null`.
- 
+
 ### 2. How many decimal places do you use for cash, quantities, and prices? Where do you round, and why?
- 
+
 I use two decimal places for cash balances and four decimal places for quantities and prices.
- 
+
 I chose four decimal places for quantities and prices because the application supports fractional shares. Cash is stored to two decimal places because it represents money.
- 
+
 Purchase costs and sale proceeds are rounded to the nearest cent using `ROUND_HALF_UP` before checking available funds or updating the cash balance. I perform this rounding in Python rather than relying on the database so that the calculations behave consistently when using MySQL and SQLite.
- 
+
 For example, buying 3 shares at $33.3333 results in a total cost of $99.9999, which is rounded to $100.00 before the cash balance is checked and updated. Average cost is calculated from exact trade prices and not rounded.
 
 Amounts and quantities of 1,000,000,000 or more are rejected because they exceed the capacity of the database's `Numeric(14, 2)` and `Numeric(14, 4)` columns.
- 
+
 ### 3. Which of your business rules does the database itself enforce, in addition to the checks in your Python code, and why those?
- 
+
 I used database constraints as another layer of protection in case a bug skips a check in the Python code.
- 
+
 - **Primary keys:** Give each record a unique identifier.
 - **UNIQUE:** Prevents duplicate asset tickers and portfolio names.
 - **NOT NULL:** Prevents required fields from being left empty.
@@ -215,20 +215,20 @@ I used database constraints as another layer of protection in case a bug skips a
 - **ENUM:** Restricts transaction sides to `buy` or `sell` in MySQL.
 
 I chose these because they represent basic facts about the data that should always be true. Other rules, such as preventing negative cash balances or selling more shares than owned, depend on calculations across records, so those checks stay in the services.
- 
+
 One difference I had to account for in testing is that SQLite does not enforce the `ENUM` constraint the same way MySQL does. SQLAlchemy's default SQLite handling does not create a CHECK constraint for this ENUM unless it is specifically enabled.
- 
+
 ### Other Design Choices
- 
+
 I also made a few decisions about how the application handles portfolios and transactions:
- 
+
 - A portfolio can only be deleted if it has no shares remaining. When a portfolio is deleted, its transactions are deleted first as part of the same database transaction. The cash balance stays the same because proceeds from previous sales have already been added to the account.
 - Portfolio names are looked up without considering capitalization, so looking up a portfolio using `growth` or `GROWTH` finds the same portfolio.
 
 ## Design Decisions Carried Over from Assignment 1
- 
+
 I kept several of the original Assignment 1 business rules when updating the application.
- 
+
 1. **Fractional shares:** Users can buy and sell fractional shares, such as 0.5 shares.
 2. **Ticker and portfolio name formatting:** Asset tickers are stored in uppercase. Portfolio names are looked up without considering capitalization, but their original capitalization is preserved.
 3. **Fully sold positions:** Positions with zero shares are not shown in the current holdings, but their realized gains are still included in the portfolio's realized gain total.
@@ -236,7 +236,7 @@ I kept several of the original Assignment 1 business rules when updating the app
 5. **Error handling:** Business errors are returned as JSON in the format `{"error": "..."}` with the appropriate HTTP status code: `400`, `404`, `409`, or `503`. Invalid request bodies return a `400` response with a `problems` list describing the validation issues. Unexpected errors return a general `500` error message, while the details are saved in `app.log`. Successful operations are logged as informational messages.
 
 ## How the Tests Work
- 
+
 I used pytest to test the application's business rules and API behavior. There are two kinds of tests:
 
 - **Service tests:** These test the business rules directly, building on the Assignment 2 tests and updating them for live prices.
