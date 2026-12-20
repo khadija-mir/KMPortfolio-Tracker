@@ -1,4 +1,5 @@
 import logging
+import os
 
 from sqlalchemy.exc import OperationalError
 
@@ -37,6 +38,11 @@ def main():
     except KeyError as error:
         logger.exception("A required database setting is missing")
         print(f"Missing database setting: {error}. Check your .env file.")
+        return
+    # a missing key would otherwise surface later as a vague 500 on every price request
+    if not os.environ.get("ALPHAVANTAGE_API_KEY"):
+        logger.error("ALPHAVANTAGE_API_KEY is missing from the environment")
+        print("Missing setting: 'ALPHAVANTAGE_API_KEY'. Check your .env file.")
         return
     # Keep debug off so the development debugger is not exposed.
     create_app().run(port=PORT, debug=False)
