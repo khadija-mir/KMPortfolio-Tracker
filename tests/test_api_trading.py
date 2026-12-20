@@ -130,6 +130,28 @@ def test_invalid_buy_is_refused(funded_client, set_market_price, body):
     assert funded_client.get("/account").get_json() == {"cash_balance": "1000.00"}
 
 
+def test_buying_with_an_extra_field_is_refused(funded_client, set_market_price):
+    set_market_price("100")
+
+    # extra field refused so can't set any price independently
+    response = funded_client.post(
+        "/portfolios/Growth/buys",
+        json={
+            "ticker": "AAPL",
+            "quantity": "1",
+            "price": "1",
+        },
+    )
+
+    assert response.status_code == 400
+
+    error = response.get_json()
+    assert error["error"] == "Invalid request"
+    assert error["problems"][0]["field"] == "price"
+
+    assert funded_client.get("/account").get_json() == {"cash_balance": "1000.00"}
+
+
 def test_buying_with_a_quantity_that_is_too_large_is_refused(
     funded_client,
     set_market_price,
