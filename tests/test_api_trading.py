@@ -181,6 +181,22 @@ def test_buying_without_a_price_is_refused(funded_client, set_market_price):
     assert funded_client.get("/account").get_json() == {"cash_balance": "1000.00"}
 
 
+def test_buying_with_a_lowercase_ticker_finds_the_asset(
+    funded_client, set_market_price
+):
+    set_market_price("100")
+
+    # tickers are stored uppercase, so a lowercase ticker should still find the asset
+    response = funded_client.post(
+        "/portfolios/Growth/buys",
+        json={"ticker": "aapl", "quantity": "1"},
+    )
+
+    assert response.status_code == 201
+    assert response.get_json() == expected_trade("buy", 1, 100)
+    assert funded_client.get("/account").get_json() == {"cash_balance": "900.00"}
+
+
 # sells
 
 
