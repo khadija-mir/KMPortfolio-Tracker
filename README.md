@@ -22,14 +22,14 @@ Open MySQL Workbench or the MySQL command line and create the database and user:
 ```sql
 CREATE DATABASE portfolio_tracker;
  
-CREATE USER 'tracker'@'localhost' IDENTIFIED BY 'your-password';
+CREATE USER 'tracker'@'localhost' IDENTIFIED BY 'your-password-here';
  
 GRANT ALL PRIVILEGES ON portfolio_tracker.* TO 'tracker'@'localhost';
  
 FLUSH PRIVILEGES;
 ```
  
-You can replace `your-password` with a password of your choice.
+You can replace `your-password-here` with a password of your choice.
  
 ### 3. Configure the environment variables
  
