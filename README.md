@@ -48,7 +48,7 @@ DB_HOST=localhost
 DB_PORT=3306
 DB_NAME=portfolio_tracker
 DB_USER=tracker
-DB_PASSWORD=your-password
+DB_PASSWORD=your-password-here
 ALPHAVANTAGE_API_KEY=your-key-here
 ```
 A free Alpha Vantage API key can be obtained from [alphavantage.co](https://www.alphavantage.co/support/#api-key). 
