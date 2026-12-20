@@ -92,7 +92,7 @@ def test_fetch_price_raises_error_when_body_is_not_json(monkeypatch):
         alpha_vantage.fetch_price("AAPL")
 
 
-def test_fetch_price_raises_error_when_quote_is_empty(monkeypatch):
+def test_fetch_price_raises_error_when_quote_is_empty(monkeypatch, caplog):
     monkeypatch.setenv("ALPHAVANTAGE_API_KEY", "test-key")
 
     monkeypatch.setattr(
@@ -101,8 +101,11 @@ def test_fetch_price_raises_error_when_quote_is_empty(monkeypatch):
         lambda *args, **kwargs: FakeResponse({"Global Quote": {}}),
     )
 
-    with pytest.raises(PriceUnavailableError):
+    with caplog.at_level(logging.WARNING), pytest.raises(PriceUnavailableError):
         alpha_vantage.fetch_price("AAPL")
+
+    # the log keeps Alpha Vantage's actual response, so we can tell why there was no price
+    assert "No quote for AAPL" in caplog.text
 
 
 def test_fetch_price_raises_error_when_price_is_missing(monkeypatch):
