@@ -14,8 +14,11 @@ def get_account(session):
     return account
 
 
+# read without creating the account, so a GET request never changes data
 def get_cash_balance(session):
-    account = get_account(session)
+    account = session.scalars(select(Account)).first()
+    if account is None:
+        return Decimal(0)
     return account.cash_balance
 
 
