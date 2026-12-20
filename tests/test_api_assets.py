@@ -1,9 +1,8 @@
 import pytest
 
 
-# check that adding an asset returns it with an uppercase ticker
 def test_adding_an_asset_returns_it(client):
-    # send a lowercase ticker to check that the API normalizes it
+    # normalization so to accept any type of capitalization
     response = client.post(
         "/assets",
         json={"ticker": "ibm", "name": "IBM"},
@@ -18,16 +17,14 @@ def test_adding_an_asset_returns_it(client):
     assert assets.get_json() == {"assets": [{"ticker": "IBM", "name": "IBM"}]}
 
 
-# check that listing assets shows every asset, sorted by ticker
 def test_listing_assets_shows_added_assets_in_ticker_order(client):
-    # add two assets in reverse alphabetical order
+    # add two assets in reverse alphabetical order to ensure API sorts results
     response = client.post("/assets", json={"ticker": "MSFT", "name": "Microsoft"})
     assert response.status_code == 201
 
     response = client.post("/assets", json={"ticker": "AAPL", "name": "Apple Inc."})
     assert response.status_code == 201
 
-    # get the full asset list
     response = client.get("/assets")
 
     assert response.status_code == 200
@@ -39,10 +36,10 @@ def test_listing_assets_shows_added_assets_in_ticker_order(client):
     }
 
 
-# check that adding a duplicate asset is refused, whatever the case
 @pytest.mark.parametrize("ticker", ["AAPL", "aapl"], ids=["same case", "lowercase"])
 def test_duplicate_asset_is_refused(funded_client, ticker):
     # try adding AAPL again, including a lowercase version
+    # capitalization shouldn't allow dupe to slip through
     response = funded_client.post(
         "/assets",
         json={"ticker": ticker, "name": "Apple Inc."},
@@ -51,13 +48,12 @@ def test_duplicate_asset_is_refused(funded_client, ticker):
     assert response.status_code == 409
     assert response.get_json() == {"error": "Asset 'AAPL' already exists."}
 
-    # check that the original asset is still the only one
+    # check that the original asset is still the only one (original untouched)
     assets = funded_client.get("/assets")
     assert assets.status_code == 200
     assert assets.get_json() == {"assets": [{"ticker": "AAPL", "name": "Apple Inc."}]}
 
 
-# check that invalid assets are refused without adding anything
 @pytest.mark.parametrize(
     "body",
     [
@@ -68,30 +64,29 @@ def test_duplicate_asset_is_refused(funded_client, ticker):
     ids=["missing name", "empty ticker", "ticker too long"],
 )
 def test_invalid_asset_is_refused(client, body):
-    # try adding an asset with invalid information
+    # missing/invalid fields should be rejected before asset saved
     response = client.post("/assets", json=body)
 
     assert response.status_code == 400
 
-    # check that the API identifies the invalid request
+    # check that the API identifies the invalid request (response = validation error)
     error = response.get_json()
     assert error["error"] == "Invalid request"
 
-    # check that the refused asset was not added
+    # check that the refused asset was not added = invalid input shouldn't cause partial
     assets = client.get("/assets")
     assert assets.status_code == 200
     assert assets.get_json() == {"assets": []}
 
 
-# check that the service still refuses a blank ticker the form lets through
 def test_blank_ticker_is_refused_by_the_service(client):
-    # send whitespace instead of an actual ticker
+    # whitespace shouldn't count as valid ticker
     response = client.post("/assets", json={"ticker": "   ", "name": "Apple Inc."})
 
     assert response.status_code == 400
     assert response.get_json() == {"error": "Ticker and asset name are required."}
 
-    # check that the invalid asset was not saved
+    # invalid asset should not be saved. rejected request should leave asset list empty
     assets = client.get("/assets")
     assert assets.status_code == 200
     assert assets.get_json() == {"assets": []}

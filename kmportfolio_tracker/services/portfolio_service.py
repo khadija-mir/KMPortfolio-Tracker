@@ -41,13 +41,11 @@ def create_portfolio(name, strategy):
     return portfolio
 
 
-# Return all portfolios
 def list_portfolios():
     with database.transaction() as session:
         return portfolio_store.list_portfolios(session)
 
 
-# Find a portfolio by name
 def get_portfolio(session, name):
     name = name.strip()
     portfolio = portfolio_store.get_portfolio(session, name)
@@ -72,7 +70,7 @@ def get_positions(session, portfolio):
     return positions
 
 
-# Delete a portfolio if it no longer holds any shares
+# Delete a portfolio if it no longer holds any shares. Deletion only allowed after all shares sold.
 def delete_portfolio(name):
     with database.transaction() as session:
         portfolio = get_portfolio(session, name)
@@ -88,7 +86,6 @@ def delete_portfolio(name):
     logger.info("Deleted portfolio %s", name)
 
 
-# Build a report for a portfolio by name.
 def get_portfolio_report(portfolio_name):
     with database.transaction() as session:
         portfolio = get_portfolio(session, portfolio_name)
@@ -101,7 +98,7 @@ def get_portfolio_report(portfolio_name):
         missing_prices = []
         holdings = []
         for position in positions.values():
-            # Fully sold positions count toward realized gain, not current holdings.
+            # sold positions still count toward realized gains, but aren't current holdings
             if position.quantity <= 0:
                 continue
             ticker = position.asset.ticker
@@ -115,7 +112,7 @@ def get_portfolio_report(portfolio_name):
                 market_value_total += position.market_value(current_price)
                 unrealized_gain_total += position.unrealized_gain(current_price)
             holdings.append(HoldingRow(position, current_price))
-        # Missing prices make the overall market value and unrealized gain incomplete.
+        # missing prices make the overall market value and unrealized gain incomplete.
         if missing_prices:
             market_value_total = None
             unrealized_gain_total = None

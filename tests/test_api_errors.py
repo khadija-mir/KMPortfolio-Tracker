@@ -1,13 +1,11 @@
 from kmportfolio_tracker.services import cash_service
 
 
-# check that an unknown URL returns a JSON 404 response
 def test_unknown_url_returns_json_404(client):
     response = client.get("/nope")
 
     assert response.status_code == 404
-    # flask's default wording, same as the handout's http_error
-    # kept as is, despite personally finding it awkward
+    # keep Flask's wording because the handout's http_error uses it too, even if I think it's awkward
     assert response.get_json() == {
         "error": (
             "The requested URL was not found on the server. "
@@ -17,7 +15,6 @@ def test_unknown_url_returns_json_404(client):
     }
 
 
-# check that using the wrong HTTP method returns a JSON 405 response
 def test_wrong_method_returns_json_405(client):
     response = client.delete("/account")
 
@@ -27,7 +24,6 @@ def test_wrong_method_returns_json_405(client):
     }
 
 
-# check that a request with a body that is not JSON is refused
 def test_body_that_is_not_json_is_refused(client):
     response = client.post("/assets", data="not json")
 
@@ -39,7 +35,6 @@ def test_body_that_is_not_json_is_refused(client):
     assert assets.get_json() == {"assets": []}
 
 
-# check that an unexpected error returns a general message without exposing details
 def test_unexpected_error_returns_calm_500(client, monkeypatch, caplog):
     def broken():
         raise RuntimeError("secret detail")
@@ -57,7 +52,6 @@ def test_unexpected_error_returns_calm_500(client, monkeypatch, caplog):
     assert "RuntimeError: secret detail" in caplog.text
 
 
-# check that refused requests are logged with their method, path, and status
 def test_refusal_is_logged_with_method_path_and_status(client, caplog):
     response = client.get("/portfolios/Income/summary")
 

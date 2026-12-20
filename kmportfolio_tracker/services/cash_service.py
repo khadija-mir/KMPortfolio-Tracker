@@ -14,7 +14,7 @@ from kmportfolio_tracker.storage import account_store
 logger = logging.getLogger(__name__)
 
 
-# Deposit money into the account
+# Deposit money into the account not portfolio
 def deposit(amount):
     amount = to_decimal(amount, "Deposit amount")
     amount = round_to_cents(amount)
@@ -28,13 +28,13 @@ def deposit(amount):
     logger.info("Deposited %s; balance is %s", amount, balance + amount)
 
 
-# Return the current account cash balance.
+# Return the current account cash balance so we can see that portfolios draw from one balance
 def get_balance():
     with database.transaction() as session:
         return account_store.get_cash_balance(session)
 
 
-# Spend cash from the account.
+# ensure enough cash before recording a purchase/spending from acct
 def spend(session, amount):
     balance = account_store.get_cash_balance(session)
     if amount > balance:
@@ -44,7 +44,7 @@ def spend(session, amount):
     account_store.set_cash_balance(session, balance - amount)
 
 
-# receive money for account
+# receive money for account so to add to account balance
 def receive(session, amount):
     balance = account_store.get_cash_balance(session)
     account_store.set_cash_balance(session, balance + amount)

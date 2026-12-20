@@ -11,7 +11,6 @@ class Asset(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     # Ticker should be unique
     ticker: Mapped[str] = mapped_column(String(10), unique=True)
-    # Store asset's name
     name: Mapped[str] = mapped_column(String(100))
 
     def __str__(self):

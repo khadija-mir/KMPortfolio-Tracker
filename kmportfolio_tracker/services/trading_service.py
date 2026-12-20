@@ -24,7 +24,6 @@ from kmportfolio_tracker.storage import transaction_store
 logger = logging.getLogger(__name__)
 
 
-# Buy shares and record the transaction in the database
 def buy_asset(portfolio_name, ticker, quantity):
     quantity = to_decimal(quantity, "Purchase quantity")
     quantity = round_to_four_places(quantity)
@@ -33,10 +32,10 @@ def buy_asset(portfolio_name, ticker, quantity):
     with database.transaction() as session:
         asset = asset_service.get_asset(session, ticker)
         portfolio = portfolio_service.get_portfolio(session, portfolio_name)
-        # get price
+        # get curr price before calc purchase cost
         price = pricing_service.get_price(asset.ticker)
         price = round_to_four_places(price)
-        # round total cost
+        # round total cost before checking available cash
         total_cost = round_to_cents(quantity * price)
         # cash service handles the insufficient-funds rule.
         cash_service.spend(session, total_cost)
@@ -81,7 +80,7 @@ def sell_asset(portfolio_name, ticker, quantity):
             raise InsufficientSharesError(
                 f"You hold {position.quantity} shares, so you cannot sell {quantity}."
             )
-        # fetch prices after above checks pass.
+        # fetch prices after above checks pass. if not enough shared to sell, don't fetch price
         price = pricing_service.get_price(asset.ticker)
         price = round_to_four_places(price)
         # round before adding to balance

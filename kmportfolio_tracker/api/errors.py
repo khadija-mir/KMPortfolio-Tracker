@@ -14,7 +14,7 @@ from kmportfolio_tracker.errors import (
 logger = logging.getLogger(__name__)
 
 
-# match parents errors to specific child errors.
+# map parents errors to status code for specific errors type
 def status_for(error):
     if isinstance(error, NotFoundError):
         return 404
@@ -58,7 +58,7 @@ def invalid_request(error):
     return {"error": "Invalid request", "problems": problems}, 400
 
 
-# return flask errors as JSON
+# return flask errors as JSON (same format as API errors)
 def http_error(error):
     logger.warning(
         "Rejected %s %s (%s): %s",
@@ -70,13 +70,14 @@ def http_error(error):
     return {"error": error.description}, error.code
 
 
-# log full error for debugging without exposing
+# log full exception for debugging without exposing details to client
 def unexpected_error(error):
     logger.exception("Unexpected error on %s %s", request.method, request.path)
     return {"error": "Something unexpected went wrong"}, 500
 
 
 # register on the app so every url is covered
+# apply the handlers to the whole app so errors from any route use the same format
 def register_error_handlers(app):
     app.register_error_handler(PortfolioTrackerError, rule_broken)
     app.register_error_handler(ValidationError, invalid_request)

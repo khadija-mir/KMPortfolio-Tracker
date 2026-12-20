@@ -18,7 +18,6 @@ def expected_trade(side, quantity, price):
 # buys
 
 
-# check that buying shares deducts the correct amount from cash
 def test_buying_takes_the_cost_from_cash(funded_client, set_market_price):
     set_market_price("100")
 
@@ -32,7 +31,6 @@ def test_buying_takes_the_cost_from_cash(funded_client, set_market_price):
     assert funded_client.get("/account").get_json() == {"cash_balance": "700.00"}
 
 
-# check that a purchase using the full cash balance is allowed
 def test_buying_with_exactly_enough_cash_is_allowed(funded_client, set_market_price):
     set_market_price("100")
 
@@ -45,7 +43,6 @@ def test_buying_with_exactly_enough_cash_is_allowed(funded_client, set_market_pr
     assert funded_client.get("/account").get_json() == {"cash_balance": "0.00"}
 
 
-# check that a purchase one cent over the cash balance is refused
 def test_buying_one_cent_more_than_cash_is_refused(funded_client, set_market_price):
     set_market_price("100")
 
@@ -63,7 +60,6 @@ def test_buying_one_cent_more_than_cash_is_refused(funded_client, set_market_pri
     assert funded_client.get("/account").get_json() == {"cash_balance": "1000.00"}
 
 
-# check that a purchase beyond the cash balance returns the exact error
 def test_buying_more_than_cash_is_refused(funded_client, set_market_price):
     set_market_price("100")
 
@@ -81,7 +77,6 @@ def test_buying_more_than_cash_is_refused(funded_client, set_market_price):
     assert funded_client.get("/account").get_json() == {"cash_balance": "1000.00"}
 
 
-# check that buying from a portfolio that does not exist is refused
 def test_buying_in_an_unknown_portfolio_is_refused(funded_client, set_market_price):
     set_market_price("100")
 
@@ -95,7 +90,6 @@ def test_buying_in_an_unknown_portfolio_is_refused(funded_client, set_market_pri
     assert funded_client.get("/account").get_json() == {"cash_balance": "1000.00"}
 
 
-# check that buying an asset that does not exist is refused
 def test_buying_an_unknown_asset_is_refused(funded_client, set_market_price):
     set_market_price("100")
 
@@ -109,7 +103,6 @@ def test_buying_an_unknown_asset_is_refused(funded_client, set_market_price):
     assert funded_client.get("/account").get_json() == {"cash_balance": "1000.00"}
 
 
-# check that invalid buy requests are refused without changing cash
 @pytest.mark.parametrize(
     "body",
     [
@@ -137,7 +130,6 @@ def test_invalid_buy_is_refused(funded_client, set_market_price, body):
     assert funded_client.get("/account").get_json() == {"cash_balance": "1000.00"}
 
 
-# check that a purchase quantity beyond the database limit is refused
 def test_buying_with_a_quantity_that_is_too_large_is_refused(
     funded_client,
     set_market_price,
@@ -154,7 +146,6 @@ def test_buying_with_a_quantity_that_is_too_large_is_refused(
     assert funded_client.get("/account").get_json() == {"cash_balance": "1000.00"}
 
 
-# check that a buy is refused when no market price is available
 def test_buying_without_a_price_is_refused(funded_client, set_market_price):
     set_market_price(None)
 
@@ -171,7 +162,6 @@ def test_buying_without_a_price_is_refused(funded_client, set_market_price):
 # sells
 
 
-# check that selling shares adds the proceeds to cash at the current price
 def test_selling_adds_proceeds_to_cash(funded_client, set_market_price):
     set_market_price("100")
     buy = funded_client.post(
@@ -192,7 +182,6 @@ def test_selling_adds_proceeds_to_cash(funded_client, set_market_price):
     assert funded_client.get("/account").get_json() == {"cash_balance": "760.00"}
 
 
-# check that all shares can be sold from a portfolio
 def test_selling_every_share_is_allowed(funded_client, set_market_price):
     set_market_price("100")
     buy = funded_client.post(
@@ -215,7 +204,6 @@ def test_selling_every_share_is_allowed(funded_client, set_market_price):
     assert summary.get_json()["holdings"] == []
 
 
-# check that selling again after selling every share is refused as not held
 def test_selling_after_selling_every_share_is_refused(funded_client, set_market_price):
     set_market_price("100")
     buy = funded_client.post(
@@ -240,7 +228,6 @@ def test_selling_after_selling_every_share_is_refused(funded_client, set_market_
     assert funded_client.get("/account").get_json() == {"cash_balance": "1000.00"}
 
 
-# check that selling more shares than held is refused without changing holdings
 def test_selling_more_than_held_is_refused(funded_client, set_market_price):
     set_market_price("100")
     buy = funded_client.post(
@@ -266,7 +253,6 @@ def test_selling_more_than_held_is_refused(funded_client, set_market_price):
     assert summary.get_json()["holdings"][0]["quantity"] == "5.0000"
 
 
-# check that selling an asset with no holdings is refused
 def test_selling_an_asset_not_held_is_refused(funded_client, set_market_price):
     set_market_price("100")
     added = funded_client.post(
@@ -285,7 +271,6 @@ def test_selling_an_asset_not_held_is_refused(funded_client, set_market_price):
     assert funded_client.get("/account").get_json() == {"cash_balance": "1000.00"}
 
 
-# check that selling from a portfolio that does not exist is refused
 def test_selling_from_an_unknown_portfolio_is_refused(funded_client, set_market_price):
     set_market_price("100")
 
@@ -299,7 +284,6 @@ def test_selling_from_an_unknown_portfolio_is_refused(funded_client, set_market_
     assert funded_client.get("/account").get_json() == {"cash_balance": "1000.00"}
 
 
-# check that invalid sell requests are refused without changing cash
 @pytest.mark.parametrize(
     "body",
     [
@@ -332,7 +316,6 @@ def test_invalid_sell_is_refused(funded_client, set_market_price, body):
     assert funded_client.get("/account").get_json() == {"cash_balance": "500.00"}
 
 
-# check that a sale is refused when no market price is available
 def test_selling_without_a_price_is_refused(funded_client, set_market_price):
     set_market_price("100")
     buy = funded_client.post(

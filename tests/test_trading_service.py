@@ -18,7 +18,6 @@ from kmportfolio_tracker.services import (
 )
 
 
-# Check that buying shares reduces cash by the purchase cost
 def test_buying_reduces_cash_by_the_cost(funded_portfolio, set_market_price):
     set_market_price("100")
     trading_service.buy_asset("Growth", "AAPL", Decimal(5))
@@ -26,7 +25,7 @@ def test_buying_reduces_cash_by_the_cost(funded_portfolio, set_market_price):
     assert cash_service.get_balance() == Decimal("500.00")
 
 
-# purchase cost rounding to nearest cent check
+# need to round so that purchase can fit the cash balance
 def test_buy_cost_is_rounded_to_the_nearest_cent(
     portfolio_with_100_cash, set_market_price
 ):
@@ -36,7 +35,7 @@ def test_buy_cost_is_rounded_to_the_nearest_cent(
     assert cash_service.get_balance() == Decimal("0.00")
 
 
-# can't do purchases exceeding cash balance
+# purchases shouldn't exceed cash balance so fails should leave cash + holdings unchanged
 def test_buy_costing_more_than_cash_is_refused_and_nothing_changes(
     funded_portfolio, set_market_price
 ):
@@ -48,7 +47,6 @@ def test_buy_costing_more_than_cash_is_refused_and_nothing_changes(
     assert portfolio_service.get_portfolio_report("Growth").holdings == []
 
 
-# Check that buying zero or negative shares (quantity) is refused
 @pytest.mark.parametrize("quantity", [Decimal(0), Decimal(-1)])
 def test_buying_zero_or_negative_shares_is_refused(funded_portfolio, quantity):
     with pytest.raises(InvalidQuantityError):
@@ -57,7 +55,6 @@ def test_buying_zero_or_negative_shares_is_refused(funded_portfolio, quantity):
     assert cash_service.get_balance() == Decimal("1000.00")
 
 
-# Check that a buy with no market price is refused and nothing changes
 def test_buying_without_a_market_price_is_refused(funded_portfolio):
     with pytest.raises(PriceUnavailableError):
         trading_service.buy_asset("Growth", "AAPL", Decimal(1))
@@ -65,7 +62,6 @@ def test_buying_without_a_market_price_is_refused(funded_portfolio):
     assert cash_service.get_balance() == Decimal("1000.00")
 
 
-# Check that buying in a portfolio that doesn't exist is refused
 def test_buying_in_an_unknown_portfolio_is_refused(funded_portfolio):
     with pytest.raises(PortfolioNotFoundError):
         trading_service.buy_asset("Income", "AAPL", Decimal(1))
@@ -73,7 +69,6 @@ def test_buying_in_an_unknown_portfolio_is_refused(funded_portfolio):
     assert cash_service.get_balance() == Decimal("1000.00")
 
 
-# Check that buying an asset that doesn't exist is refused
 def test_buying_an_unknown_asset_is_refused(funded_portfolio):
     with pytest.raises(AssetNotFoundError):
         trading_service.buy_asset("Growth", "ZZZ", Decimal(1))
@@ -81,7 +76,6 @@ def test_buying_an_unknown_asset_is_refused(funded_portfolio):
     assert cash_service.get_balance() == Decimal("1000.00")
 
 
-# Check that buying is allowed when the rounded cost equals available cash
 def test_buy_is_allowed_when_rounded_cost_equals_cash(
     portfolio_with_100_cash, set_market_price
 ):
@@ -94,7 +88,6 @@ def test_buy_is_allowed_when_rounded_cost_equals_cash(
 ### SELLING ###
 
 
-# Check that selling shares adds the sale proceeds to cash
 def test_selling_adds_proceeds_to_cash(funded_portfolio, set_market_price):
     set_market_price("100")
     trading_service.buy_asset("Growth", "AAPL", Decimal(10))
@@ -104,7 +97,6 @@ def test_selling_adds_proceeds_to_cash(funded_portfolio, set_market_price):
     assert cash_service.get_balance() == Decimal("520.00")
 
 
-# Check that selling shares at zero price is allowed
 def test_selling_at_zero_price_is_allowed(funded_portfolio, set_market_price):
     set_market_price("100")
     trading_service.buy_asset("Growth", "AAPL", Decimal(10))
@@ -117,15 +109,14 @@ def test_selling_at_zero_price_is_allowed(funded_portfolio, set_market_price):
     assert report.realized_gain_total == Decimal(-1000)
 
 
-# Check that selling more shares than held is refused
 def test_selling_more_than_held_is_refused_and_nothing_changes(
     funded_portfolio, set_market_price
 ):
     set_market_price("100")
-    # test pick market price
+    # buy shares first so sale tested without price
     trading_service.buy_asset("Growth", "AAPL", Decimal(5))
     set_market_price(None)
-    # make price unavailable
+    # remove price so test can check the insufficient-shares error takes priority
     with pytest.raises(InsufficientSharesError):
         trading_service.sell_asset("Growth", "AAPL", Decimal(6))
     assert cash_service.get_balance() == Decimal("500.00")
@@ -133,7 +124,6 @@ def test_selling_more_than_held_is_refused_and_nothing_changes(
     assert holdings[0].quantity == Decimal(5)
 
 
-# Check that selling an asset with no shares held is refused
 def test_selling_an_unheld_asset_is_refused(funded_portfolio):
     with pytest.raises(PositionNotFoundError):
         trading_service.sell_asset("Growth", "AAPL", Decimal(1))
@@ -141,7 +131,6 @@ def test_selling_an_unheld_asset_is_refused(funded_portfolio):
     assert cash_service.get_balance() == Decimal("1000.00")
 
 
-# Check that selling zero shares is refused
 def test_selling_zero_shares_is_refused(funded_portfolio):
     with pytest.raises(InvalidQuantityError):
         trading_service.sell_asset("Growth", "AAPL", Decimal(0))
@@ -149,7 +138,6 @@ def test_selling_zero_shares_is_refused(funded_portfolio):
     assert cash_service.get_balance() == Decimal("1000.00")
 
 
-# Check that a sale with no market price is refused and nothing changes
 def test_selling_without_a_market_price_is_refused(funded_portfolio, set_market_price):
     set_market_price("100")
     trading_service.buy_asset("Growth", "AAPL", Decimal(5))
@@ -160,14 +148,12 @@ def test_selling_without_a_market_price_is_refused(funded_portfolio, set_market_
     assert cash_service.get_balance() == Decimal("500.00")
 
 
-# Check that selling from a portfolio that doesn't exist is refused
 def test_selling_from_an_unknown_portfolio_is_refused(funded_portfolio):
     with pytest.raises(PortfolioNotFoundError):
         trading_service.sell_asset("Income", "AAPL", Decimal(1))
     assert cash_service.get_balance() == Decimal("1000.00")
 
 
-# Check that selling an asset that doesn't exist is refused
 def test_selling_an_unknown_asset_is_refused(funded_portfolio):
     with pytest.raises(AssetNotFoundError):
         trading_service.sell_asset("Growth", "ZZZ", Decimal(1))

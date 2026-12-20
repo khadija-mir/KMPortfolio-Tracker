@@ -11,13 +11,12 @@ from kmportfolio_tracker.services import pricing_service
 real_get_price = pricing_service.get_price
 
 
-# clear the cache before every test
+# considering cache is shared, needs to be cleared to avoid leakage
 @pytest.fixture(autouse=True)
 def empty_cache():
     pricing_service._cache.clear()
 
 
-# Check that get_price returns the price from Alpha Vantage
 def test_get_price_returns_price(monkeypatch):
     monkeypatch.setattr(
         alpha_vantage,
@@ -28,7 +27,6 @@ def test_get_price_returns_price(monkeypatch):
     assert real_get_price("AAPL") == Decimal("123.45")
 
 
-# Check that get_price passes through PriceUnavailableError
 def test_get_price_passes_through_price_unavailable_error(monkeypatch):
     def unavailable_price(ticker):
         raise PriceUnavailableError(f"No price available for {ticker}")
@@ -39,7 +37,6 @@ def test_get_price_passes_through_price_unavailable_error(monkeypatch):
         real_get_price("AAPL")
 
 
-# check that a second request within the cache time uses the cached price
 def test_second_request_within_cache_time_uses_the_cache(monkeypatch):
     now = [1000.0]
     calls = []
@@ -61,7 +58,6 @@ def test_second_request_within_cache_time_uses_the_cache(monkeypatch):
     assert calls == ["AAPL"]
 
 
-# check that a request after the cache expires fetches a new price
 def test_request_after_cache_time_fetches_again(monkeypatch):
     now = [1000.0]
     calls = []
@@ -84,7 +80,6 @@ def test_request_after_cache_time_fetches_again(monkeypatch):
     assert calls == ["AAPL", "AAPL"]
 
 
-# check that a failed request is not cached
 def test_failure_is_not_cached(monkeypatch):
     calls = []
 
@@ -105,7 +100,6 @@ def test_failure_is_not_cached(monkeypatch):
     assert calls == ["AAPL", "AAPL"]
 
 
-# check that each ticker has its own cached price
 def test_each_ticker_is_cached_separately(monkeypatch):
     calls = []
     prices = {
@@ -127,7 +121,6 @@ def test_each_ticker_is_cached_separately(monkeypatch):
     assert calls == ["AAPL", "MSFT"]
 
 
-# check that using a cached price is logged
 def test_cached_price_is_logged(monkeypatch, caplog):
     monkeypatch.setattr(
         alpha_vantage,

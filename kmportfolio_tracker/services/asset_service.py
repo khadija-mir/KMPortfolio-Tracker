@@ -12,7 +12,7 @@ from kmportfolio_tracker.storage import asset_store
 logger = logging.getLogger(__name__)
 
 
-# add asset
+# function to add ticker. ensure usasge of consistent ticker format so the same can't be added twice
 def add_asset(ticker, name):
     ticker = ticker.strip().upper()
     name = name.strip()

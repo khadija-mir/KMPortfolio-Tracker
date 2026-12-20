@@ -25,8 +25,9 @@ def get_engine():
     return create_engine(url)
 
 
+# Base class for all database models.
 class Base(DeclarativeBase):
-    """Base class for all database models."""
+    pass
 
 
 def create_tables():

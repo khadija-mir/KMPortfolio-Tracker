@@ -21,7 +21,7 @@ class HoldingRow:
             self.market_value = position.market_value(price)
             self.unrealized_gain = position.unrealized_gain(price)
 
-    # describe one holding as json-ready text
+    # convert holding's values as json-ready text
     def to_dict(self):
         return {
             "ticker": self.ticker,
@@ -53,7 +53,7 @@ class PortfolioReport:
         self.realized_gain_total = realized_gain_total
         self.missing_prices = missing_prices
 
-    # json ready text
+    # convert the full portfolio report into a json-ready dictionary
     def to_dict(self):
         return {
             "name": self.name,

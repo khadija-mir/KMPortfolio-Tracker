@@ -14,8 +14,8 @@ BASE_URL = "https://www.alphavantage.co/query"
 TIMEOUT_SECONDS = 10
 
 
+# ask Alpha Vantage for the latest price of one ticker
 def fetch_price(ticker):
-    """Ask Alpha Vantage for the latest price of one ticker."""
     # Reads ALPHAVANTAGE_API_KEY from the .env file.
     load_dotenv()
     params = {

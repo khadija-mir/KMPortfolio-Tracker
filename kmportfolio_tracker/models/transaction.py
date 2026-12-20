@@ -14,7 +14,7 @@ class Transaction(Base):
     __tablename__ = "transactions"
     # DB ID for others to reference
     id: Mapped[int] = mapped_column(primary_key=True)
-    # FK connectors to portfolios and assets
+    # FK connectors to portfolios and assets (link each trade)
     portfolio_id: Mapped[int] = mapped_column(ForeignKey("portfolios.id"))
     asset_id: Mapped[int] = mapped_column(ForeignKey("assets.id"))
     # Only allow a transaction to be a buy or a sell

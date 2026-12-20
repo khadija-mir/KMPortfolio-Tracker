@@ -39,7 +39,6 @@ def set_market_price(monkeypatch):
     return set_price
 
 
-# class inspo
 # staticpool = every session shared connection to same in-memory db
 @pytest.fixture
 def empty_db(monkeypatch):

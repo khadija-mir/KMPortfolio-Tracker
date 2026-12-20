@@ -10,7 +10,7 @@ CACHE_SECONDS = 300
 _cache = {}  # ticker -> (price, when we fetched it)
 
 
-# return the latest market price for a ticker.
+# use cached price within acceptable time / get new
 # raises PriceUnavailableError if no price available at the time.
 def get_price(ticker):
     # ask for prices here, not vendor directly. could switch vendors here if needed.

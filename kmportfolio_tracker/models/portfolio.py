@@ -12,7 +12,6 @@ class Portfolio(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     # Portfolio names must be unique.
     name: Mapped[str] = mapped_column(String(100), unique=True)
-    # Store the portfolio's investment strategy.
     strategy: Mapped[str] = mapped_column(String(255))
 
     def __str__(self):

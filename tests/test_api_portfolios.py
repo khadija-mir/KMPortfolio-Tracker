@@ -1,7 +1,6 @@
 import pytest
 
 
-# check that creating a portfolio returns it and saves it
 def test_creating_a_portfolio_returns_it(funded_client):
     response = funded_client.post(
         "/portfolios",
@@ -24,7 +23,6 @@ def test_creating_a_portfolio_returns_it(funded_client):
     }
 
 
-# check that portfolios are listed alphabetically by name
 def test_listing_portfolios_shows_them_in_name_order(funded_client):
     # add a name that sorts before Growth, so order of creation and name order differ
     response = funded_client.post(
@@ -44,7 +42,6 @@ def test_listing_portfolios_shows_them_in_name_order(funded_client):
     }
 
 
-# check that duplicate portfolio names are refused, whatever the case
 @pytest.mark.parametrize(
     "name",
     ["Growth", "growth"],
@@ -69,7 +66,6 @@ def test_duplicate_portfolio_is_refused_whatever_the_case(funded_client, name):
     }
 
 
-# check that invalid portfolio requests are refused without adding anything
 @pytest.mark.parametrize(
     "body",
     [
@@ -93,7 +89,6 @@ def test_invalid_portfolio_is_refused(funded_client, body):
     }
 
 
-# check that a blank name is refused by the service
 def test_blank_portfolio_name_is_refused_by_the_service(funded_client):
     response = funded_client.post(
         "/portfolios",
@@ -112,7 +107,6 @@ def test_blank_portfolio_name_is_refused_by_the_service(funded_client):
     }
 
 
-# check that an empty portfolio can be deleted
 def test_deleting_an_empty_portfolio_works(funded_client):
     response = funded_client.delete("/portfolios/Growth")
 
@@ -124,7 +118,6 @@ def test_deleting_an_empty_portfolio_works(funded_client):
     assert portfolios.get_json() == {"portfolios": []}
 
 
-# check that deleting an unknown portfolio is refused
 def test_deleting_an_unknown_portfolio_is_refused(funded_client):
     response = funded_client.delete("/portfolios/Income")
 
@@ -139,7 +132,6 @@ def test_deleting_an_unknown_portfolio_is_refused(funded_client):
     }
 
 
-# check that a portfolio holding shares cannot be deleted
 def test_deleting_a_portfolio_holding_shares_is_refused(
     funded_client, set_market_price
 ):
@@ -165,7 +157,6 @@ def test_deleting_a_portfolio_holding_shares_is_refused(
     }
 
 
-# check that the summary uses average cost and current market price correctly
 def test_summary_values_holdings_at_the_current_price(funded_client, set_market_price):
     set_market_price("100")
     first_buy = funded_client.post(
@@ -206,7 +197,6 @@ def test_summary_values_holdings_at_the_current_price(funded_client, set_market_
     }
 
 
-# check that a summary still works when a market price is unavailable
 def test_summary_without_a_price_shows_nulls(funded_client, set_market_price):
     set_market_price("100")
     purchase = funded_client.post(
@@ -240,7 +230,6 @@ def test_summary_without_a_price_shows_nulls(funded_client, set_market_price):
     }
 
 
-# check that requesting an unknown portfolio summary is refused
 def test_summary_of_an_unknown_portfolio_is_refused(funded_client):
     response = funded_client.get("/portfolios/Income/summary")
 
@@ -248,7 +237,6 @@ def test_summary_of_an_unknown_portfolio_is_refused(funded_client):
     assert response.get_json() == {"error": "No portfolio named 'Income' exists."}
 
 
-# check that realized gains are included after selling shares
 def test_summary_includes_realized_gain_from_sales(funded_client, set_market_price):
     set_market_price("100")
     purchase = funded_client.post(

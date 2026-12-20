@@ -3,7 +3,6 @@ from decimal import Decimal
 from kmportfolio_tracker.models.position import Position
 
 
-# Check that multiple purchases update the avg cost
 def test_buying_twice_averages_the_cost():
     position = Position(None)
     position.buy(Decimal(10), Decimal(100))
@@ -12,7 +11,6 @@ def test_buying_twice_averages_the_cost():
     assert position.average_cost == Decimal(110)
 
 
-# Check that selling shares calculates the gain using avg cost
 def test_selling_returns_gain_against_average_cost():
     position = Position(None)
     position.buy(Decimal(10), Decimal(100))
@@ -21,7 +19,6 @@ def test_selling_returns_gain_against_average_cost():
     assert gain == Decimal(120)
 
 
-# Check that selling shares does not change avg cost
 def test_selling_does_not_change_average_cost():
     position = Position(None)
     position.buy(Decimal(10), Decimal(100))
@@ -30,7 +27,6 @@ def test_selling_does_not_change_average_cost():
     assert position.average_cost == Decimal(100)
 
 
-# Check that a lower mkt price results in a negative unrealized gain
 def test_unrealized_gain_is_negative_when_price_falls():
     position = Position(None)
     position.buy(Decimal(10), Decimal(100))
@@ -39,7 +35,6 @@ def test_unrealized_gain_is_negative_when_price_falls():
     assert gain == Decimal(-100)
 
 
-# Check that mkt value uses the current price
 def test_market_value_is_quantity_times_price():
     position = Position(None)
     position.buy(Decimal(10), Decimal(100))

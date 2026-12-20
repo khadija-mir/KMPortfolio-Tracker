@@ -1,7 +1,8 @@
 from decimal import Decimal
 
 
-# Position table
+# calculated by replaying a portfolio's trades; never stored,
+# so a position can't drift out of step with the trade history
 class Position:
     def __init__(self, asset, quantity=Decimal(0), average_cost=Decimal(0)):
         self.asset = asset
