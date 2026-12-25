@@ -1,7 +1,8 @@
 from decimal import Decimal
 
 
-#Position table
+# calculated by replaying a portfolio's trades; never stored,
+# so a position can't drift out of step with the trade history
 class Position:
     def __init__(self, asset, quantity=Decimal(0), average_cost=Decimal(0)):
         self.asset = asset
@@ -19,8 +20,9 @@ class Position:
         self.quantity -= quantity
         self.realized_gain += gain
         return gain
-    
+
     def market_value(self, price):
         return self.quantity * price
+
     def unrealized_gain(self, price):
         return (price - self.average_cost) * self.quantity

@@ -1,33 +1,26 @@
 import logging
+import time
 
-from kmportfolio_tracker import database
-from kmportfolio_tracker.errors import InvalidAmountError
-from kmportfolio_tracker.services import asset_service
-from kmportfolio_tracker.services.validation import (
-    round_to_four_places,
-    to_decimal,
-)
-from kmportfolio_tracker.storage import asset_store, price_store
+from kmportfolio_tracker.market_data import alpha_vantage
 
 logger = logging.getLogger(__name__)
-# Set the current price for an asset and save it in the database
-def set_price(ticker, price):
-    price = to_decimal(price, "Current price")
-    price = round_to_four_places(price)
-    if price < 0:
-        raise InvalidAmountError("Price cannot be negative.")
-    with database.transaction() as session:
-        asset = asset_service.get_asset(session, ticker)
-        price_store.set_price(session, asset, price)
-        logger.info("Updated current price for %s to %s", asset.ticker, price)
 
-# Retrieve the current price for an asset
-def get_price(session, ticker):
-    asset = asset_service.get_asset(session, ticker)
-    return price_store.get_price(session, asset)
+# prices might be up to 5 mins old, but caching conserves limited API calls
+CACHE_SECONDS = 300
+_cache = {}  # ticker -> (price, when we fetched it)
 
-#Return all assets with their current prices
-def list_prices():
-    with database.transaction() as session:
-        assets = asset_store.list_assets(session)
-        return [(asset, price_store.get_price(session, asset)) for asset in assets]
+
+# use cached price within acceptable time / get new
+# raises PriceUnavailableError if no price available at the time.
+def get_price(ticker):
+    # ask for prices here, not vendor directly. could switch vendors here if needed.
+    cached = _cache.get(ticker)
+    if cached is not None:
+        price, fetched_at = cached
+        if time.monotonic() - fetched_at < CACHE_SECONDS:
+            logger.info("Price for %s from cache", ticker)
+            return price
+    # fetch_price raises on failure so no failure gets stored.
+    price = alpha_vantage.fetch_price(ticker)
+    _cache[ticker] = (price, time.monotonic())
+    return price
